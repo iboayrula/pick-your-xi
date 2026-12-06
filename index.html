@@ -246,17 +246,24 @@ function place(name, area, i) {
 }
 function askPlace(name, area, i) {
   const p = player(name); if (!p || p.status !== 'a') return;
-  const s = area === 'xi' ? slots()[i] : null;
-  if (s && s[0] !== p.pos) {
+  const s = area === 'xi' ? slots()[i] : null, old = state[area][i], from = where(name);
+  const spot = s ? s[2].toLowerCase() : 'the bench';
+  const msgs = [];
+  if (old && old !== name) {
+    const goes = from ? `${old} will move to ${spotName(from[0], from[1]).toLowerCase()}` : `${old} will go back to the squad`;
+    msgs.push(`You already picked ${old} at ${spot}. Replace him with ${name}? ${goes}.`);
+  }
+  if (s && s[0] !== p.pos) msgs.push(`${name} is a ${LINE[p.pos]}, so he'd be playing out of position at ${spot}.`);
+  if (msgs.length) {
     pending = [name, area, i];
-    return openSheet('Are you sure?', `${name} is a ${LINE[p.pos]}. Put him at ${s[2].toLowerCase()} anyway?`,
-      `<div class="yesno"><button class="no" data-act="no">No</button><button class="yes" data-act="yes">Yes, put him there</button></div>`);
+    return openSheet(old && old !== name ? `Replace ${old}?` : 'Are you sure?', msgs.join(' '),
+      `<div class="yesno"><button class="no" data-act="no">No, keep it</button><button class="yes" data-act="yes">Yes, I'm sure</button></div>`);
   }
   closeSheet(); place(name, area, i);
 }
 function opt(name, area, i) {
   const who = state[area][i], label = spotName(area, i);
-  const note = who === name ? 'here now' : who ? `${esc(who)} is there: swap` : '';
+  const note = who === name ? 'here now' : who ? `${esc(who)} picked here` : '';
   return `<button class="opt" data-act="put" data-name="${esc(name)}" data-area="${area}" data-i="${i}"><span>${esc(label)}</span><small>${note}</small></button>`;
 }
 function playerMenu(name) {
