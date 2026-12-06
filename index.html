@@ -39,24 +39,34 @@ button{cursor:pointer}
 <body>
 
 <style>
-.bar{background:var(--red);color:#fff;padding:18px 0}
-.bar .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between}
+.bar{background:var(--red);color:#fff;padding:22px 0}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between}
 .bar h1{margin:0;font-size:clamp(34px,6vw,52px);line-height:1.05}
 .bar .meta{font-size:15px;opacity:.92}
-.clock{text-align:right}
-.clock b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:1}
-.clock span{font-size:13px;opacity:.9}
-@media(max-width:600px){.clock{text-align:left}}
+.toplink{display:inline-block;margin-top:10px}
+.next{background:#fff;color:#111;border-radius:16px;padding:14px 20px 16px;min-width:min(340px,100%);box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.next .lbl{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--red);text-transform:uppercase}
+.next .teams{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(28px,4.5vw,36px);line-height:1.05;margin-top:2px}
+.next .teams i{font-style:normal;color:#8a8f8c;font-size:.7em;margin:0 6px}
+.next .when{font-size:15px;color:#444;margin-top:2px}
+.next .clock{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:1px solid #e6e6e6;margin-top:10px;padding-top:10px}
+.next .clock b{font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:1;color:var(--red)}
+.next .clock span{font-size:13px;color:#555}
+@media(max-width:600px){.next{width:100%}}
 </style>
 <header class="bar">
   <div class="wrap">
     <div>
-      <div class="meta"><span id="matchName">Loading the next match…</span><span id="ko"></span> · <span id="comp">Premier League</span></div>
       <h1>AZMM Red Prophet</h1>
       <div class="meta" style="margin-top:4px">Call the XI. Call the score. Prove you know.</div>
+      <a class="toplink" href="#how-it-works">How it works &amp; scoring</a>
     </div>
-    <div><a class="toplink" href="#how-it-works">How it works &amp; scoring</a></div>
-    <div class="clock" aria-live="polite"><b id="countdown">--:--:--</b><span id="lockText">until picks lock</span></div>
+    <div class="next" aria-live="polite">
+      <div class="lbl">Next match</div>
+      <div class="teams" id="matchName">Loading…</div>
+      <div class="when"><span id="ko"></span> · <span id="comp">Premier League</span></div>
+      <div class="clock"><b id="countdown">--:--:--</b><span id="lockText">until picks lock</span></div>
+    </div>
   </div>
 </header>
 
@@ -495,8 +505,8 @@ const tick = () => {
 function start(d) {
   M = d.match; SQUAD = d.players; KO = Date.parse(M.kickoff); LOCK = KO - 75 * 60 * 1000; KEY = 'rp-' + M.id;
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.xi) state = Object.assign(fresh(), s); } catch (e) {}
-  $('matchName').textContent = `${M.home} v ${M.away}`; $('comp').textContent = M.competition || 'Premier League';
-  $('ko').textContent = ', ' + when(KO); $('updated').textContent = when(d.updated);
+  $('matchName').innerHTML = `${esc(M.home)}<i>v</i>${esc(M.away)}`; $('comp').textContent = M.competition || 'Premier League';
+  $('ko').textContent = when(KO); $('updated').textContent = when(d.updated);
   $('homeLbl').textContent = M.home; $('awayLbl').textContent = M.away;
   wasLocked = locked(); render(); tick(); setInterval(tick, 1000);
 }
