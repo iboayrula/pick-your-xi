@@ -239,9 +239,22 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px}
 .rows .pt{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
 .rows .pt small{font-family:Inter,sans-serif;font-weight:400;font-size:12px;color:var(--soft);margin-left:6px}
 .lbnote{font-size:14px;color:var(--soft);margin:8px 0 0}
+.me{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px 18px;margin:0 0 16px}
+.me .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.me .pts{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:44px;line-height:1;color:var(--red)}
+.me .pts small{font-size:20px;margin-left:4px}
+.me .lbl{font-size:13px;color:var(--soft);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.me .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.me .chips span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:14px}
+.me .chips b{color:var(--red);margin-left:4px}
+.me .season{font-size:15px;color:var(--soft);margin-top:8px}
+.me .season b{color:var(--ink)}
+.sharebtn{margin-top:12px;background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+
 </style>
 <section class="wrap lb" id="leaderboard" aria-labelledby="lbHead">
   <h2 id="lbHead">Leaderboard</h2>
+  <div id="meBox"></div>
   <div class="tabs" role="group" aria-label="Leaderboard period">
     <button class="chip" data-lb="last" aria-pressed="true">Last match</button>
     <button class="chip" data-lb="month" aria-pressed="false">Month</button>
@@ -488,7 +501,7 @@ function showResult() {
     <div class="lines">${rows.map(l => `<div class="line">${l.map(([n, c]) => `<span>${esc(n)} <small style="opacity:.6">${c}</small></span>`).join('')}</div>`).join('')}</div>
     <div class="sub">Bench: ${esc(state.bench.filter(Boolean).join(', ') || 'none picked')}</div>
     <p style="margin:14px 0 0"><span class="big">${esc(M.home)} ${esc(state.sH)} – ${esc(state.sA)} ${esc(M.away)}</span><br><span class="sub">First Arsenal scorer: ${esc(scorer)}</span></p>
-    <div class="actions"><button id="copy">Copy as text</button><button id="edit">Edit my picks</button></div>`;
+    <div class="actions"><button id="story">Share as story</button><button id="copy">Copy as text</button><button id="edit">Edit my picks</button></div>`;
 }
 function lockIn() {
   const missing = state.xi.filter(n => !n).length, err = $('err');
@@ -521,7 +534,7 @@ async function sendPicks(username, token) {
       closeSheet(); err.textContent = d.error || 'Could not save. Please try again.'; return;
     }
     if (d.token) { fan = {username: d.username, token: d.token}; try { localStorage.setItem('rp-fan', JSON.stringify(fan)); } catch (e) {} }
-    closeSheet(); state.saved = Date.now(); state.online = true; save(); render(); loadCount();
+    closeSheet(); state.saved = Date.now(); state.online = true; save(); render(); loadCount(); loadMe();
     $('result').scrollIntoView({behavior: 'smooth', block: 'start'});
   } catch (e) {
     closeSheet(); err.textContent = 'No connection. Please try again.';
@@ -547,6 +560,96 @@ function drawLeaderboard() {
     + (rows.length ? `<ol class="rows">${rows.slice(0, 20).map((r, i) => `<li class="${r.username === me ? 'me' : ''}"><span class="rk">${i + 1}</span><span>${esc(r.username)}${r.username === me ? ' (you)' : ''}</span><span class="pt">${r.points}${lbTab !== 'last' ? `<small>${r.played} played</small>` : ''}</span></li>`).join('')}</ol>` : '')
     + (me && rows.length && !rows.slice(0, 20).some(r => r.username === me) ? (() => { const i = rows.findIndex(r => r.username === me); return i > -1 ? `<p class="lbnote">You: #${i + 1} with ${rows[i].points} pts</p>` : ''; })() : '');
 }
+// ---------- My points ----------
+let ME = null;
+const PARTS = [
+  ['starters', n => `${n} correct starter${n === 1 ? '' : 's'}`], ['exact', () => 'Exact score'], ['result', () => 'Correct result'],
+  ['firstScorer', () => 'First scorer'], ['bench', n => `${n} sub${n === 1 ? '' : 's'} came on`], ['goals', () => 'Goals'],
+  ['assists', () => 'Assists'], ['cleanSheets', () => 'Clean sheets'], ['stars', () => '★ ratings'],
+];
+const partsOf = b => PARTS.filter(([k]) => b[k] > 0).map(([k, label]) => [label(b[k]), b[k]]);
+async function loadMe() {
+  if (!fan) { $('meBox').innerHTML = ''; return; }
+  try { const r = await fetch(`/api/me?username=${encodeURIComponent(fan.username)}`, {cache: 'no-store'}); ME = r.ok ? await r.json() : null; } catch (e) { ME = null; }
+  drawMe();
+}
+function drawMe() {
+  const box = $('meBox');
+  if (!fan) { box.innerHTML = ''; return; }
+  if (!ME || !ME.last) { box.innerHTML = `<div class="me"><div class="lbl">Your points · ${esc(fan.username)}</div><p style="margin:8px 0 0">Your points appear here after your first scored match.</p></div>`; return; }
+  const L = ME.last, S = ME.season;
+  box.innerHTML = `<div class="me"><div class="top"><div><div class="lbl">Your points · ${esc(ME.username)}</div>
+      <div style="margin-top:2px">${esc(L.match.home)} ${L.match.homeGoals}–${L.match.awayGoals} ${esc(L.match.away)}</div></div>
+      <div class="pts">${L.points}<small>pts</small></div></div>
+    <div class="chips">${partsOf(L.breakdown).map(([t, n]) => `<span>${esc(t)}<b>+${n}</b></span>`).join('') || '<span>No points this time</span>'}</div>
+    <div class="season">Season: <b>${S.points} pts</b> from ${S.played} match${S.played === 1 ? '' : 'es'} · ranked <b>#${S.rank}</b> of ${S.of}</div>
+    <button class="sharebtn" data-share="points">Share my points as a story</button></div>`;
+}
+
+// ---------- Story image (1080 x 1920) ----------
+function loadImg(src) { return new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; }); }
+function pill(ctx, text, cx, y, font, pad = 22, h = 64) {
+  ctx.font = font; const w = ctx.measureText(text).width + pad * 2;
+  ctx.fillStyle = '#fff'; ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(cx - w / 2, y, w, h, 14); else ctx.rect(cx - w / 2, y, w, h);
+  ctx.fill(); ctx.fillStyle = '#7a0a1a'; ctx.textAlign = 'center'; ctx.fillText(text, cx, y + h / 2 + 12); return w;
+}
+function row(ctx, items, y, font) {
+  ctx.font = font; const gap = 14, ws = items.map(t => ctx.measureText(t).width + 40), total = ws.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
+  let x = 540 - total / 2;
+  items.forEach((t, i) => { pill(ctx, t, x + ws[i] / 2, y, font, 20, 60); x += ws[i] + gap; });
+}
+async function makeStory(kind) {
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 1080, 1920);
+  g.addColorStop(0, '#ff3340'); g.addColorStop(.3, '#d4111a'); g.addColorStop(.65, '#9e0c2c'); g.addColorStop(1, '#4d0f3f');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
+  ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 4;
+  for (let x = -1920; x < 1080; x += 60) { ctx.beginPath(); ctx.moveTo(x, 1920); ctx.lineTo(x + 900, 0); ctx.stroke(); }
+  const logo = await loadImg('/logo-azmm.png');
+  if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(540, 330, 90, 0, Math.PI * 2); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); ctx.beginPath(); ctx.arc(540, 330, 82, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(logo, 458, 248, 164, 164); ctx.restore(); }
+  const COND = '"Barlow Condensed", Impact, sans-serif', SANS = 'Inter, system-ui, sans-serif';
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+  ctx.font = `700 120px ${COND}`; ctx.fillText('RED PROPHET', 540, 545);
+  ctx.font = `600 34px ${SANS}`; ctx.globalAlpha = .9; ctx.fillText(`${kind === 'points' ? 'MY POINTS' : 'MY CALL'}${fan ? ' · ' + fan.username.toUpperCase() : ''}`, 540, 610); ctx.globalAlpha = 1;
+  if (kind === 'points' && ME && ME.last) {
+    const L = ME.last, S = ME.season;
+    ctx.font = `600 46px ${SANS}`; ctx.fillText(`${L.match.home} ${L.match.homeGoals}–${L.match.awayGoals} ${L.match.away}`, 540, 720);
+    ctx.font = `700 300px ${COND}`; ctx.fillText(String(L.points), 540, 1030);
+    ctx.font = `700 60px ${COND}`; ctx.fillText('POINTS', 540, 1105);
+    let y = 1180; const parts = partsOf(L.breakdown);
+    for (let i = 0; i < parts.length; i += 2) { row(ctx, parts.slice(i, i + 2).map(([t, n]) => `${t} +${n}`), y, `600 32px ${SANS}`); y += 78; }
+    ctx.fillStyle = '#fff'; ctx.font = `600 44px ${SANS}`; ctx.fillText(`Season: ${S.points} pts · #${S.rank} of ${S.of}`, 540, Math.max(y + 60, 1600));
+  } else {
+    const away = M.arsenalHome ? M.away : M.home;
+    ctx.font = `600 46px ${SANS}`; ctx.fillText(`${M.home} v ${M.away}`, 540, 720);
+    ctx.font = `500 34px ${SANS}`; ctx.globalAlpha = .9; ctx.fillText(when(KO), 540, 775); ctx.globalAlpha = 1;
+    ctx.font = `700 200px ${COND}`; ctx.fillText(`${state.sH} – ${state.sA}`, 540, 990);
+    ctx.font = `600 40px ${SANS}`; ctx.fillText(`First scorer: ${state.scorer === 'none' ? 'No Arsenal goal' : state.scorer}`, 540, 1065);
+    const f = slots(); let y = 1140;
+    for (const line of ['FWD', 'MID', 'DEF', 'GK']) { const names = f.map((s, i) => s[0] === line ? state.xi[i] : null).filter(Boolean); if (names.length) { row(ctx, names, y, `700 38px ${COND}`); y += 82; } }
+    ctx.fillStyle = '#fff'; ctx.font = `500 32px ${SANS}`; ctx.globalAlpha = .85; ctx.fillText(`${state.form.split('').join('-')} · v ${away}`, 540, y + 30); ctx.globalAlpha = 1;
+  }
+  ctx.fillStyle = '#fff'; ctx.font = `700 40px ${COND}`; ctx.fillText('CALL YOURS · LINK IN BIO', 540, 1760);
+  ctx.font = `600 34px ${SANS}`; ctx.globalAlpha = .9; ctx.fillText('@arsenalizmm  #AZMMRedProphet', 540, 1815); ctx.globalAlpha = 1;
+  return c;
+}
+async function shareStory(kind, btn) {
+  const old = btn.textContent; btn.textContent = 'Making your story…'; btn.disabled = true;
+  try {
+    const c = await makeStory(kind);
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/png'));
+    const file = new File([blob], `red-prophet-${kind}.png`, {type: 'image/png'});
+    if (navigator.canShare && navigator.canShare({files: [file]})) {
+      try { await navigator.share({files: [file], title: 'AZMM Red Prophet'}); } catch (e) {}
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Image saved: post it to your story');
+    }
+  } catch (e) { toast('Could not make the image on this device'); }
+  finally { btn.textContent = old; btn.disabled = false; }
+}
 async function loadCount() {
   try { const d = await fetch(`/api/count?match=${M.id}`, {cache: 'no-store'}).then(r => r.json());
     if (Number.isInteger(d.count)) $('count2').textContent = d.count === 1 ? '1 Prophet has called this match' : `${d.count} Prophets have called this match`;
@@ -564,6 +667,8 @@ document.addEventListener('click', e => {
   if (t.dataset.form && !locked()) { state.form = t.dataset.form; state.saved = null; save(); return render(); }
   if (t.dataset.pos) { filter = t.dataset.pos; return render(); }
   if (t.dataset.lb) { lbTab = t.dataset.lb; return drawLeaderboard(); }
+  if (t.dataset.share) return shareStory(t.dataset.share, t);
+  if (t.id === 'story') return shareStory('pick', t);
   if (t.id === 'clear') { state.xi = Array(11).fill(null); state.bench = Array(9).fill(null); state.saved = null; save(); return render(); }
   if (t.id === 'lockIn') return lockIn();
   if (t.id === 'edit') { state.saved = null; save(); render(); return $('pitch').scrollIntoView({behavior:'smooth'}); }
@@ -603,7 +708,7 @@ function start(d) {
   $('matchName').innerHTML = `${esc(M.home)}<i>v</i>${esc(M.away)}`; $('comp').textContent = M.competition || 'Premier League';
   $('ko').textContent = when(KO); $('updated').textContent = when(d.updated);
   $('homeLbl').textContent = M.home; $('awayLbl').textContent = M.away;
-  wasLocked = locked(); render(); tick(); setInterval(tick, 1000); loadCount(); loadLeaderboard();
+  wasLocked = locked(); render(); tick(); setInterval(tick, 1000); loadCount(); loadLeaderboard(); loadMe();
   if (state.saved) $('lockIn').textContent = 'Update my picks';
 }
 fetch('data.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(start)
