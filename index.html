@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick Your XI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: matchday energy, quick and confident, like a manager's tactics board before kick-off.
+   IDEA: the tactics board — a pitch you place players on, with the bench beside it.
+   PICTURE: the pitch itself, with the formation's slots, is the first thing you see and use.
+   COLOUR and TYPE: pitch green field, club red as the one sharp accent, white chalk lines; Barlow Condensed for names and numbers, Inter for text.
+   LAYOUT: match bar, then pitch + squad side by side (stacked on phones), bench, prediction, lock-in card. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0e0d);--ink:light-dark(#111412,#eef1ef);--soft:light-dark(#5b6660,#a3aea8);--line:light-dark(#e2e6e3,#26302b);--card:light-dark(#f4f6f5,#151a17);--red:light-dark(#d4111a,#ff4d55);--pitch:#1d6b3a;--pitch2:#1a6235;--chalk:rgba(255,255,255,.75)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.cond{font-family:"Barlow Condensed",Impact,sans-serif;letter-spacing:.01em}
+h2{font-size:26px;line-height:1.1;margin:0 0 12px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.note{font-size:13px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{background:var(--red);color:#fff;padding:18px 0}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between}
+.bar h1{margin:0;font-size:clamp(34px,6vw,52px);line-height:1.05}
+.bar .meta{font-size:15px;opacity:.92}
+.clock{text-align:right}
+.clock b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:1}
+.clock span{font-size:13px;opacity:.9}
+</style>
+<header class="bar">
+  <div class="wrap">
+    <div>
+      <div class="meta">Tottenham v Arsenal · Premier League · <span id="ko">Sun 6 Dec</span></div>
+      <h1>Pick your Arsenal XI</h1>
+    </div>
+    <div class="clock" aria-live="polite"><b id="countdown">--:--:--</b><span id="lockText">until picks lock</span></div>
+  </div>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;padding-top:24px;padding-bottom:12px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pitch{position:relative;aspect-ratio:68/82;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(180deg,var(--pitch) 0 10%,var(--pitch2) 10% 20%);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.pitch svg{position:absolute;inset:0;width:100%;height:100%}
+.slot{position:absolute;transform:translate(-50%,-50%);width:clamp(64px,17%,96px);min-height:56px;border-radius:10px;border:2px dashed var(--chalk);background:rgba(0,0,0,.18);color:#fff;display:grid;place-items:center;text-align:center;padding:6px 4px;font-size:12px;line-height:1.15;transition:transform .15s}
+.slot.full{border-style:solid;border-color:#fff;background:#fff;color:#111}
+.slot.full b{font-family:"Barlow Condensed",sans-serif;font-size:17px;display:block;overflow-wrap:anywhere}
+.slot small{font-size:11px;opacity:.75}
+.slot.target{transform:translate(-50%,-50%) scale(1.06);border-color:#ffd54a}
+.hint{min-height:22px;font-size:14px;color:var(--soft);margin-top:10px}
+</style>
+<main class="wrap main">
+  <section aria-labelledby="pitchHead">
+    <div class="tools" role="group" aria-label="Formation">
+      <h2 id="pitchHead" style="margin:0 8px 0 0">Formation</h2>
+      <button class="chip" data-form="433">4-3-3</button>
+      <button class="chip" data-form="4231">4-2-3-1</button>
+      <button class="chip" data-form="343">3-4-3</button>
+      <button class="chip" id="clear" style="margin-left:auto">Clear</button>
+    </div>
+    <div class="pitch" id="pitch">
+      <svg viewBox="0 0 68 82" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".35">
+        <rect x="2" y="2" width="64" height="78"/><line x1="2" y1="41" x2="66" y2="41"/><circle cx="34" cy="41" r="7"/>
+        <rect x="16" y="2" width="36" height="12"/><rect x="25" y="2" width="18" height="5"/>
+        <rect x="16" y="68" width="36" height="12"/><rect x="25" y="75" width="18" height="5"/>
+      </svg>
+    </div>
+    <p class="hint" id="hint" aria-live="polite">Tap a player, then tap a spot on the pitch. On a computer you can also drag.</p>
+  </section>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.squad{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:640px;overflow:auto;padding:2px}
+.p{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;text-align:left;min-height:44px;display:grid;gap:2px}
+.p b{font-family:"Barlow Condensed",sans-serif;font-size:20px;line-height:1.05}
+.p .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:12px;color:var(--soft)}
+.p .row .tag{text-align:right}
+.p .stats{font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+.p.sel{outline:3px solid var(--red);outline-offset:1px}
+.p.used{opacity:.55}
+.p.out{opacity:.45;cursor:not-allowed}
+.p.out .row span:last-child{color:var(--red)}
+.tag{font-weight:600;color:var(--ink)}
+</style>
+  <section aria-labelledby="squadHead">
+    <h2 id="squadHead">Squad</h2>
+    <div class="filters" role="group" aria-label="Filter by position">
+      <button class="chip" data-pos="ALL" aria-pressed="true">All</button>
+      <button class="chip" data-pos="GK" aria-pressed="false">Goalkeepers</button>
+      <button class="chip" data-pos="DEF" aria-pressed="false">Defenders</button>
+      <button class="chip" data-pos="MID" aria-pressed="false">Midfielders</button>
+      <button class="chip" data-pos="FWD" aria-pressed="false">Forwards</button>
+    </div>
+    <div class="squad" id="squad"></div>
+    <p class="note">Stats: Premier League goals (G), assists (A), expected goals (xG) and FPL form. Departed players are left out; injured players can't be picked.</p>
+  </section>
+</main>
+
+<style>
+.bench{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.bench{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.bench .slot{position:static;transform:none;width:auto;background:var(--card);color:var(--ink);border-color:var(--line)}
+.bench .slot.full{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bench .slot.target{transform:scale(1.04);border-color:var(--red)}
+section.band{padding-top:20px;padding-bottom:8px}
+</style>
+<section class="wrap band" aria-labelledby="benchHead">
+  <h2 id="benchHead">Substitutes <span class="note" id="benchCount"></span></h2>
+  <div class="bench" id="bench"></div>
+</section>
+
+<style>
+.predict{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end}
+.score{display:flex;align-items:center;gap:10px}
+.score label{font-size:14px;color:var(--soft);display:grid;gap:4px;text-align:center}
+.score input{width:72px;height:56px;text-align:center;font-family:"Barlow Condensed",sans-serif;font-size:30px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.score .dash{font-size:28px;padding-top:20px}
+.field{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.field select{min-height:48px;min-width:220px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
+.go{background:var(--red);color:#fff;border:0;border-radius:12px;padding:14px 26px;font-weight:600;font-size:17px;min-height:52px}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.err{color:var(--red);font-size:14px;min-height:22px;margin-top:8px}
+</style>
+<section class="wrap band" aria-labelledby="predHead">
+  <h2 id="predHead">Your prediction</h2>
+  <div class="predict">
+    <div class="score">
+      <label>Spurs<input id="sH" type="number" min="0" max="15" inputmode="numeric" aria-label="Tottenham goals"></label>
+      <span class="dash">–</span>
+      <label>Arsenal<input id="sA" type="number" min="0" max="15" inputmode="numeric" aria-label="Arsenal goals"></label>
+    </div>
+    <label class="field">Arsenal's first goalscorer<select id="scorer"></select></label>
+    <button class="go" id="lockIn">Lock in my XI</button>
+  </div>
+  <p class="err" id="err" aria-live="polite"></p>
+</section>
+
+<style>
+.result{display:none;margin:12px 0 28px;border-radius:16px;background:var(--pitch);color:#fff;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.result.show{display:block}
+.result h3{font-family:"Barlow Condensed",sans-serif;font-size:30px;margin:0 0 4px}
+.lines{display:grid;gap:10px;margin:16px 0}
+.line{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.line span{background:#fff;color:#111;border-radius:8px;padding:4px 10px;font-family:"Barlow Condensed",sans-serif;font-size:18px}
+.result .sub{font-size:14px;opacity:.9}
+.result .big{font-family:"Barlow Condensed",sans-serif;font-size:40px;line-height:1}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.actions button{background:#fff;color:#111;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+footer{border-top:1px solid var(--line);padding:16px 0 32px}
+@media(max-width:420px){.line span{font-size:16px;padding:3px 7px}.line{gap:4px}}
+</style>
+<section class="wrap" aria-live="polite">
+  <div class="result" id="result"></div>
+</section>
+<footer class="wrap note">
+  Prototype by @arsenalizmm. Fan-made, not affiliated with Arsenal FC or the Premier League. Picks are saved on this device only for now.
+  Squad and stats from Fantasy Premier League data, 6 Dec 2026. Picks lock 75 minutes before kick-off, before official team news.
+</footer>
+
+<script>
+{
+const KO = Date.parse('2026-12-06T16:30:00Z');
+const LOCK = KO - 75 * 60 * 1000;
+const KEY = 'xi-tot-ars-2026-12-06';
+const SQUAD = [
+ ["Raya","GK","a",0,0,0,2.2,""],["Arrizabalaga","GK","a",0,0,0,0.2,""],["Meslier","GK","a",0,0,0,0,""],
+ ["Gabriel","DEF","a",1,0,2.01,2.4,""],["Konsa","DEF","a",1,0,0.64,2.0,""],["Calafiori","DEF","a",1,2,1.26,1.4,""],
+ ["White","DEF","a",0,3,0.18,1.6,""],["J.Timber","DEF","a",1,0,0.56,2.8,""],["Hincapie","DEF","a",0,0,0.02,0.8,""],
+ ["Mosquera","DEF","a",0,0,0,0,""],["Saliba","DEF","a",0,0,0.26,0.6,""],
+ ["Ødegaard","MID","a",3,1,2.56,3.8,""],["Rice","MID","a",0,5,0.59,1.4,""],["Madueke","MID","a",2,1,1.46,4.2,""],
+ ["Eze","MID","a",2,1,1.59,4.6,""],["Bruno G.","MID","a",2,0,0.86,2.0,""],["Tzolis","MID","a",0,2,0.44,1.2,""],
+ ["Merino","MID","a",0,1,1.50,1.6,""],["Lewis-Skelly","MID","a",0,0,0.22,0.6,""],["Dowman","MID","a",0,0,0,0.2,""],
+ ["Saka","MID","i",3,0,3.63,0,"Out: thigh, back 20 Dec"],["Zubimendi","MID","i",0,0,0.21,0.2,"Out: hamstring, back 13 Dec"],
+ ["Havertz","FWD","a",4,1,3.45,3.2,""],["Gyökeres","FWD","a",0,1,1.15,0.8,""]
+].map(([name,pos,status,g,a,xg,form,news]) => ({name,pos,status,g,a,xg,form,news}));
+const FORMS = {
+ '433': [['GK',50,90],['DEF',14,70],['DEF',37,75],['DEF',63,75],['DEF',86,70],['MID',24,50],['MID',50,55],['MID',76,50],['FWD',18,24],['FWD',50,18],['FWD',82,24]],
+ '4231':[['GK',50,90],['DEF',14,70],['DEF',37,75],['DEF',63,75],['DEF',86,70],['MID',35,57],['MID',65,57],['MID',16,37],['MID',50,39],['MID',84,37],['FWD',50,17]],
+ '343': [['GK',50,90],['DEF',24,73],['DEF',50,76],['DEF',76,73],['MID',11,50],['MID',37,54],['MID',63,54],['MID',89,50],['FWD',18,24],['FWD',50,18],['FWD',82,24]]
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state = {form:'433', xi:Array(11).fill(null), bench:Array(9).fill(null), sH:'', sA:'', scorer:'', saved:null};
+let sel = null, filter = 'ALL';
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.xi) state = Object.assign(state, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const locked = () => Date.now() >= LOCK;
+const player = n => SQUAD.find(p => p.name === n);
+const where = n => { let i = state.xi.indexOf(n); if (i > -1) return ['xi', i]; i = state.bench.indexOf(n); return i > -1 ? ['bench', i] : null; };
+
+function place(name, area, i) {
+  if (locked() || !name) return;
+  const from = where(name), old = state[area][i];
+  if (from) state[from[0]][from[1]] = null;
+  state[area][i] = name;
+  if (old && old !== name && from) state[from[0]][from[1]] = old;
+  state.saved = null; sel = null; save(); render();
+}
+function slotHTML(area, i, role, x, y) {
+  const n = state[area][i], p = n && player(n);
+  const pos = area === 'xi' ? `style="left:${x}%;top:${y}%"` : '';
+  return `<button class="slot ${n ? 'full' : ''}" data-area="${area}" data-i="${i}" ${n ? `draggable="true" data-name="${esc(n)}"` : ''} ${pos} aria-label="${n ? esc(n) + ', ' + role + '. Tap to remove' : 'Empty ' + role + ' spot'}">${n ? `<span><b>${esc(n)}</b><small>${esc(p.pos)}</small></span>` : `<span>+ ${role}</span>`}</button>`;
+}
+function render() {
+  document.querySelectorAll('[data-form]').forEach(b => b.setAttribute('aria-pressed', b.dataset.form === state.form));
+  document.querySelectorAll('[data-pos]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pos === filter));
+  const pitch = $('pitch'); pitch.querySelectorAll('.slot').forEach(s => s.remove());
+  pitch.insertAdjacentHTML('beforeend', FORMS[state.form].map(([r,x,y], i) => slotHTML('xi', i, r, x, y)).join(''));
+  $('bench').innerHTML = state.bench.map((_, i) => slotHTML('bench', i, 'SUB')).join('');
+  $('benchCount').textContent = `${state.bench.filter(Boolean).length} of 9`;
+  $('squad').innerHTML = SQUAD.filter(p => filter === 'ALL' || p.pos === filter).map(p => {
+    const w = where(p.name), out = p.status !== 'a';
+    const tag = w ? (w[0] === 'xi' ? 'In XI' : 'Bench') : '';
+    return `<button class="p ${out ? 'out' : ''} ${w ? 'used' : ''} ${sel === p.name ? 'sel' : ''}" data-name="${esc(p.name)}" ${out ? 'aria-disabled="true"' : 'draggable="true"'}>
+      <span class="row"><span>${p.pos}</span><span class="tag">${out ? esc(p.news) : tag}</span></span><b>${esc(p.name)}</b>
+      <span class="stats">G ${p.g} · A ${p.a} · xG ${p.xg.toFixed(2)} · form ${p.form.toFixed(1)}</span></button>`;
+  }).join('');
+  const opts = SQUAD.filter(p => p.status === 'a' && p.pos !== 'GK');
+  $('scorer').innerHTML = `<option value="">Choose a player</option><option value="none">No Arsenal goal</option>` + opts.map(p => `<option ${state.scorer === p.name ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+  if (state.scorer === 'none') $('scorer').value = 'none';
+  $('sH').value = state.sH; $('sA').value = state.sA;
+  const L = locked();
+  document.querySelectorAll('input,select,#lockIn,#clear,[data-form]').forEach(el => el.disabled = L);
+  $('hint').textContent = L ? 'Picks are locked: official team news is out.' : sel ? `${sel} selected — now tap a spot on the pitch or bench.` : 'Tap a player, then tap a spot on the pitch. On a computer you can also drag.';
+  showResult();
+}
+function showResult() {
+  const r = $('result');
+  if (!state.saved) { r.className = 'result'; r.innerHTML = ''; return; }
+  const f = FORMS[state.form], rows = ['FWD','MID','DEF','GK'].map(role => f.map((s, i) => s[0] === role ? state.xi[i] : null).filter(Boolean));
+  const scorer = state.scorer === 'none' ? 'No Arsenal goal' : state.scorer;
+  r.className = 'result show';
+  r.innerHTML = `<h3>My XI for Spurs v Arsenal</h3><div class="sub">${esc(state.form.split('').join('-'))} · picked ${esc(new Date(state.saved).toLocaleString([], {weekday:'short', hour:'2-digit', minute:'2-digit'}))}</div>
+    <div class="lines">${rows.map(l => `<div class="line">${l.map(n => `<span>${esc(n)}</span>`).join('')}</div>`).join('')}</div>
+    <div class="sub">Bench: ${esc(state.bench.filter(Boolean).join(', ') || 'none picked')}</div>
+    <p style="margin:14px 0 0"><span class="big">Spurs ${esc(state.sH)} – ${esc(state.sA)} Arsenal</span><br><span class="sub">First Arsenal scorer: ${esc(scorer)}</span></p>
+    <div class="actions"><button id="copy">Copy as text</button><button id="edit">Edit my picks</button></div>`;
+}
+function lockIn() {
+  const missing = state.xi.filter(n => !n).length, err = $('err');
+  state.sH = $('sH').value; state.sA = $('sA').value; state.scorer = $('scorer').value;
+  if (missing) return err.textContent = `Pick ${missing} more player${missing > 1 ? 's' : ''} for the starting XI.`;
+  if (state.sH === '' || state.sA === '') return err.textContent = 'Add your score prediction.';
+  if (!state.scorer) return err.textContent = "Choose Arsenal's first goalscorer, or No Arsenal goal.";
+  if (state.scorer === 'none' && Number(state.sA) > 0) return err.textContent = 'You predicted an Arsenal goal, so pick who scores first.';
+  err.textContent = ''; state.saved = Date.now(); save(); render();
+  $('result').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.form && !locked()) { state.form = t.dataset.form; state.saved = null; save(); return render(); }
+  if (t.dataset.pos) { filter = t.dataset.pos; return render(); }
+  if (t.id === 'clear') { state.xi = Array(11).fill(null); state.bench = Array(9).fill(null); state.saved = null; sel = null; save(); return render(); }
+  if (t.id === 'lockIn') return lockIn();
+  if (t.id === 'edit') { state.saved = null; save(); render(); return $('pitch').scrollIntoView({behavior:'smooth'}); }
+  if (t.id === 'copy') {
+    const f = FORMS[state.form], txt = `My XI v Spurs (${state.form.split('').join('-')}): ${state.xi.join(', ')}. Bench: ${state.bench.filter(Boolean).join(', ')}. Prediction: Spurs ${state.sH}–${state.sA} Arsenal, first scorer ${state.scorer === 'none' ? 'none' : state.scorer}. #arsenalizmm`;
+    navigator.clipboard.writeText(txt).then(() => t.textContent = 'Copied', () => t.textContent = 'Copy blocked here');
+    return;
+  }
+  if (t.classList.contains('p')) {
+    if (locked() || t.classList.contains('out')) return;
+    sel = sel === t.dataset.name ? null : t.dataset.name; return render();
+  }
+  if (t.classList.contains('slot')) {
+    if (locked()) return;
+    const area = t.dataset.area, i = Number(t.dataset.i);
+    if (sel) return place(sel, area, i);
+    if (state[area][i]) { state[area][i] = null; state.saved = null; save(); render(); }
+  }
+});
+document.addEventListener('dragstart', e => { const n = e.target.closest('[data-name][draggable=true]'); if (n) e.dataTransfer.setData('text/plain', n.dataset.name); });
+document.addEventListener('dragover', e => { const s = e.target.closest('.slot'); if (s && !locked()) { e.preventDefault(); s.classList.add('target'); } });
+document.addEventListener('dragleave', e => { const s = e.target.closest('.slot'); if (s) s.classList.remove('target'); });
+document.addEventListener('drop', e => { const s = e.target.closest('.slot'); if (!s) return; e.preventDefault(); s.classList.remove('target'); place(e.dataTransfer.getData('text/plain'), s.dataset.area, Number(s.dataset.i)); });
+['sH','sA'].forEach(id => $(id).addEventListener('input', () => { state[id] = $(id).value; state.saved = null; save(); showResult(); }));
+$('scorer').addEventListener('change', () => { state.scorer = $('scorer').value; state.saved = null; save(); showResult(); });
+
+$('ko').textContent = new Date(KO).toLocaleString([], {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+let wasLocked = locked();
+const tick = () => {
+  const left = LOCK - Date.now();
+  if (left <= 0) { $('countdown').textContent = 'Locked'; $('lockText').textContent = 'team news is out'; }
+  else { const h = Math.floor(left / 36e5), m = Math.floor(left % 36e5 / 6e4), s = Math.floor(left % 6e4 / 1e3);
+    $('countdown').textContent = [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+    $('lockText').textContent = 'until picks lock at ' + new Date(LOCK).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
+  if (locked() !== wasLocked) { wasLocked = locked(); render(); }
+};
+render(); tick(); const timer = setInterval(tick, 1000);
+}
+</script>
+</body>
+</html>
