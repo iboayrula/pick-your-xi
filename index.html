@@ -39,10 +39,13 @@ button{cursor:pointer}
 <body>
 
 <style>
-.bar{background:var(--red);color:#fff;padding:22px 0}
+.bar{position:relative;overflow:hidden;color:#fff;padding:26px 0;background:radial-gradient(130% 160% at 0% 0%,#ff3340 0%,#d4111a 28%,#9e0c2c 62%,#4d0f3f 100%)}
+.bar::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 26px);pointer-events:none}
+.bar::after{content:"";position:absolute;right:-120px;top:-160px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,120,160,.35),transparent 70%);pointer-events:none}
+.bar .wrap{position:relative;z-index:1}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:14px}
-.mark{flex:none;width:clamp(48px,7vw,60px);height:clamp(48px,7vw,60px);border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center;font-size:clamp(26px,4vw,32px);line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mark{flex:none;outline:3px solid rgba(255,255,255,.35);outline-offset:4px;width:clamp(48px,7vw,60px);height:clamp(48px,7vw,60px);border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center;font-size:clamp(26px,4vw,32px);line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.22)}
 .logo .by{font-size:13px;font-weight:600;letter-spacing:.38em;opacity:.85;margin-bottom:2px}
 .bar h1{margin:0;font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;font-size:clamp(40px,6.5vw,60px);line-height:.92;letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.12)}
 .tagline{font-size:15px;opacity:.92;margin-top:10px;font-style:italic}
