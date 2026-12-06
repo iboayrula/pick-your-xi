@@ -36,6 +36,7 @@ button{cursor:pointer}
 .clock{text-align:right}
 .clock b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:1}
 .clock span{font-size:13px;opacity:.9}
+@media(max-width:600px){.clock{text-align:left}}
 </style>
 <header class="bar">
   <div class="wrap">
@@ -43,6 +44,7 @@ button{cursor:pointer}
       <div class="meta">Tottenham v Arsenal · Premier League · <span id="ko">Sun 6 Dec</span></div>
       <h1>Pick your Arsenal XI</h1>
     </div>
+    <div><a class="toplink" href="#how-it-works">How it works &amp; scoring</a></div>
     <div class="clock" aria-live="polite"><b id="countdown">--:--:--</b><span id="lockText">until picks lock</span></div>
   </div>
 </header>
@@ -164,6 +166,86 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px}
 </style>
 <section class="wrap" aria-live="polite">
   <div class="result" id="result"></div>
+</section>
+<style>
+.info{border-top:1px solid var(--line);margin-top:8px;padding-top:28px;padding-bottom:28px}
+.info h2{font-size:34px}
+.info .lead{font-size:17px;max-width:62ch;margin:0 0 20px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.info h3{font-family:"Barlow Condensed",sans-serif;font-size:24px;margin:0 0 8px}
+.steps{margin:0;padding-left:22px;display:grid;gap:6px}
+.pts{width:100%;border-collapse:collapse;font-size:15px}
+.pts td{padding:7px 0;border-bottom:1px solid var(--line)}
+.pts td:last-child{text-align:right;font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;white-space:nowrap;color:var(--red)}
+.awards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.awards{grid-template-columns:minmax(0,1fr)}}
+.award{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.award b{font-family:"Barlow Condensed",sans-serif;font-size:21px;display:block}
+.soon{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.soon li{display:flex;gap:10px;align-items:baseline}
+.soon .st{font-size:12px;font-weight:600;border-radius:999px;padding:2px 0;white-space:nowrap;min-width:52px;text-align:center;flex:none}
+.st.now{background:#1f8a4c;color:#fff}.st.next{background:#e8b100;color:#1a1400}.st.later{background:var(--line);color:var(--ink)}
+.callout{background:var(--card);border-left:4px solid var(--red);border-radius:8px;padding:12px 14px;font-size:15px;margin:0 0 22px}
+.toplink{color:#fff;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+</style>
+<section class="wrap info" id="how-it-works" aria-labelledby="infoHead">
+  <h2 id="infoHead">How it works</h2>
+  <p class="lead">Pick Your XI is a free prediction game for Arsenal fans, made by @arsenalizmm. Before every match you pick the team you think starts, predict the score, and earn points when you're right and when your players deliver. No money, no betting, just bragging rights.</p>
+  <p class="callout"><b>Test round:</b> today's picks are saved on your own phone only. Screenshot your card and reply to the @arsenalizmm story. Points and leaderboards switch on in the next version.</p>
+
+  <div class="cols">
+    <div>
+      <h3>How to play</h3>
+      <ol class="steps">
+        <li>Choose a formation.</li>
+        <li>Tap a player to see his last 3 matches and pick his position, or tap an empty spot to fill it.</li>
+        <li>Add up to 9 substitutes if you like. The bench is optional.</li>
+        <li>Predict the score and Arsenal's first goalscorer.</li>
+        <li>Lock in before picks close, 75 minutes before kick-off, ahead of official team news.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>★ AZMM rating</h3>
+      <p style="margin:0">Our own score out of 10 for each player in each match, calculated from the official FPL bonus points, which reward things like goals, chances created, tackles and saves. Green is 8.0 and above, amber 6.5 to 7.9, red below 6.5. It is not an official player rating.</p>
+    </div>
+
+    <div>
+      <h3>Prediction points</h3>
+      <table class="pts">
+        <tr><td>Each correct starter in your XI</td><td>1 (max 11)</td></tr>
+        <tr><td>Exact score</td><td>3</td></tr>
+        <tr><td>Correct result only (win, draw or loss)</td><td>1</td></tr>
+        <tr><td>Arsenal's first goalscorer</td><td>2</td></tr>
+        <tr><td>Each bench pick who comes on</td><td>1</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>Performance points</h3>
+      <table class="pts">
+        <tr><td>Your starter scores a goal</td><td>3</td></tr>
+        <tr><td>Your starter assists a goal</td><td>2</td></tr>
+        <tr><td>Clean sheet: your goalkeeper or defender, 60+ minutes</td><td>1</td></tr>
+        <tr><td>Your starter's ★ rating is 8.0 or more</td><td>1</td></tr>
+      </table>
+      <p class="note" style="margin:8px 0 0">Only players in your starting XI who play earn performance points. Bench picks earn their 1 point for coming on.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:28px">Awards</h3>
+  <div class="awards">
+    <div class="award"><b>Gooner of the week</b>Most points in the match. Featured on the @arsenalizmm story.</div>
+    <div class="award"><b>Gooner of the month</b>Most points across the month's matches.</div>
+    <div class="award"><b>Season champion</b>Top of the season leaderboard after the final match.</div>
+  </div>
+  <p class="note" style="margin:8px 0 0">Ties: most correct starters wins, then most exact scores, then whoever joined first.</p>
+
+  <h3 style="margin-top:28px">What's coming</h3>
+  <ul class="soon">
+    <li><span class="st now">Now</span><span>Pick your XI with real squad news, ratings and position checks.</span></li>
+    <li><span class="st next">Next</span><span>Play with a username, picks saved online, automatic points and match leaderboards.</span></li>
+    <li><span class="st later">Later</span><span>Monthly and season leaderboards, shareable story cards, and squad data that updates itself after every match.</span></li>
+  </ul>
 </section>
 <footer class="wrap note">
   Prototype by @arsenalizmm. Fan-made, not affiliated with Arsenal FC or the Premier League. Picks are saved on this device only for now.
