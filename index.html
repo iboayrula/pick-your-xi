@@ -51,7 +51,7 @@ button{cursor:pointer}
 <header class="bar">
   <div class="wrap">
     <div>
-      <div class="meta"><span id="matchName">Loading the next match…</span> · <span id="comp">Premier League</span> · <span id="ko"></span></div>
+      <div class="meta"><span id="matchName">Loading the next match…</span><span id="ko"></span> · <span id="comp">Premier League</span></div>
       <h1>AZMM Red Prophet</h1>
       <div class="meta" style="margin-top:4px">Call the XI. Call the score. Prove you know.</div>
     </div>
@@ -433,7 +433,7 @@ function showResult() {
   const f = slots(), rows = ['FWD','MID','DEF','GK'].map(role => f.map((s, i) => s[0] === role ? [state.xi[i], s[1]] : null).filter(Boolean));
   const scorer = state.scorer === 'none' ? 'No Arsenal goal' : state.scorer;
   r.className = 'result show';
-  r.innerHTML = `<h3>My Red Prophet call: ${esc(M.home)} v ${esc(M.away)}</h3><div class="sub">${esc(state.form.split('').join('-'))} · picked ${esc(new Date(state.saved).toLocaleString([], {weekday:'short', hour:'2-digit', minute:'2-digit'}))}</div>
+  r.innerHTML = `<h3>My Red Prophet call: ${esc(M.home)} v ${esc(M.away)}</h3><div class="sub">${esc(state.form.split('').join('-'))} · picked ${esc(when(state.saved))}</div>
     <div class="lines">${rows.map(l => `<div class="line">${l.map(([n, c]) => `<span>${esc(n)} <small style="opacity:.6">${c}</small></span>`).join('')}</div>`).join('')}</div>
     <div class="sub">Bench: ${esc(state.bench.filter(Boolean).join(', ') || 'none picked')}</div>
     <p style="margin:14px 0 0"><span class="big">${esc(M.home)} ${esc(state.sH)} – ${esc(state.sA)} ${esc(M.away)}</span><br><span class="sub">First Arsenal scorer: ${esc(scorer)}</span></p>
@@ -479,7 +479,9 @@ document.addEventListener('drop', e => { const s = e.target.closest('.slot'); if
 ['sH','sA'].forEach(id => $(id).addEventListener('input', () => { state[id] = $(id).value; state.saved = null; save(); showResult(); }));
 $('scorer').addEventListener('change', () => { state.scorer = $('scorer').value; state.saved = null; save(); showResult(); });
 
-const when = t => new Date(t).toLocaleString([], {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+// Dates like "Sun 13 Dec, 16:00", shown in each fan's own time zone.
+const hhmm = t => new Date(t).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', hour12:false});
+const when = t => `${new Date(t).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'})}, ${hhmm(t)}`;
 let wasLocked = false;
 const tick = () => {
   const left = LOCK - Date.now();
@@ -487,14 +489,14 @@ const tick = () => {
   else { const h = Math.floor(left / 36e5), m = Math.floor(left % 36e5 / 6e4), s = Math.floor(left % 6e4 / 1e3);
     const d = Math.floor(h / 24), clock = [h % 24, m, s].map(v => String(v).padStart(2, '0')).join(':');
     $('countdown').textContent = d ? `${d}d ${clock}` : clock;
-    $('lockText').textContent = 'until picks lock at ' + new Date(LOCK).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
+    $('lockText').textContent = 'until picks lock at ' + hhmm(LOCK); }
   if (locked() !== wasLocked) { wasLocked = locked(); render(); }
 };
 function start(d) {
   M = d.match; SQUAD = d.players; KO = Date.parse(M.kickoff); LOCK = KO - 75 * 60 * 1000; KEY = 'rp-' + M.id;
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.xi) state = Object.assign(fresh(), s); } catch (e) {}
   $('matchName').textContent = `${M.home} v ${M.away}`; $('comp').textContent = M.competition || 'Premier League';
-  $('ko').textContent = when(KO); $('updated').textContent = when(d.updated);
+  $('ko').textContent = ', ' + when(KO); $('updated').textContent = when(d.updated);
   $('homeLbl').textContent = M.home; $('awayLbl').textContent = M.away;
   wasLocked = locked(); render(); tick(); setInterval(tick, 1000);
 }
