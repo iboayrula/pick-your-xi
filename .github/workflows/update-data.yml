@@ -31,4 +31,4 @@ jobs:
           else
             git commit -m "Update match data"
             git push
-          fis
+          fi
