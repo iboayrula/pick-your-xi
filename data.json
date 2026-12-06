@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T20:23:50+00:00",
+ "updated": "2026-12-06T21:17:44+00:00",
  "match": {
   "id": 141,
   "home": "Arsenal",
@@ -971,5 +971,161 @@
     ]
    ]
   }
- ]
+ ],
+ "lastMatch": {
+  "id": 140,
+  "home": "Spurs",
+  "away": "Arsenal",
+  "homeGoals": 1,
+  "awayGoals": 1,
+  "arsenalHome": false,
+  "kickoff": "2026-12-06T16:30:00Z",
+  "finished": false,
+  "players": [
+   {
+    "name": "Raya",
+    "pos": "GK",
+    "starts": 1,
+    "minutes": 90,
+    "goals": 0,
+    "assists": 0,
+    "bps": 14
+   },
+   {
+    "name": "Gabriel",
+    "pos": "DEF",
+    "starts": 1,
+    "minutes": 90,
+    "goals": 1,
+    "assists": 0,
+    "bps": 27
+   },
+   {
+    "name": "J.Timber",
+    "pos": "DEF",
+    "starts": 1,
+    "minutes": 90,
+    "goals": 0,
+    "assists": 0,
+    "bps": 12
+   },
+   {
+    "name": "Lewis-Skelly",
+    "pos": "MID",
+    "starts": 0,
+    "minutes": 9,
+    "goals": 0,
+    "assists": 0,
+    "bps": 3
+   },
+   {
+    "name": "Calafiori",
+    "pos": "DEF",
+    "starts": 1,
+    "minutes": 60,
+    "goals": 0,
+    "assists": 0,
+    "bps": 4
+   },
+   {
+    "name": "Hincapie",
+    "pos": "DEF",
+    "starts": 0,
+    "minutes": 29,
+    "goals": 0,
+    "assists": 0,
+    "bps": 8
+   },
+   {
+    "name": "Rice",
+    "pos": "MID",
+    "starts": 1,
+    "minutes": 90,
+    "goals": 0,
+    "assists": 1,
+    "bps": 27
+   },
+   {
+    "name": "Eze",
+    "pos": "MID",
+    "starts": 1,
+    "minutes": 90,
+    "goals": 0,
+    "assists": 0,
+    "bps": 23
+   },
+   {
+    "name": "Ødegaard",
+    "pos": "MID",
+    "starts": 1,
+    "minutes": 61,
+    "goals": 0,
+    "assists": 0,
+    "bps": 12
+   },
+   {
+    "name": "Madueke",
+    "pos": "MID",
+    "starts": 1,
+    "minutes": 69,
+    "goals": 0,
+    "assists": 0,
+    "bps": 10
+   },
+   {
+    "name": "Merino",
+    "pos": "MID",
+    "starts": 0,
+    "minutes": 28,
+    "goals": 0,
+    "assists": 0,
+    "bps": 8
+   },
+   {
+    "name": "Dowman",
+    "pos": "MID",
+    "starts": 0,
+    "minutes": 20,
+    "goals": 0,
+    "assists": 0,
+    "bps": 7
+   },
+   {
+    "name": "Gyökeres",
+    "pos": "FWD",
+    "starts": 0,
+    "minutes": 29,
+    "goals": 0,
+    "assists": 0,
+    "bps": 2
+   },
+   {
+    "name": "Havertz",
+    "pos": "FWD",
+    "starts": 1,
+    "minutes": 60,
+    "goals": 0,
+    "assists": 0,
+    "bps": 5
+   },
+   {
+    "name": "Konsa",
+    "pos": "DEF",
+    "starts": 1,
+    "minutes": 90,
+    "goals": 0,
+    "assists": 0,
+    "bps": 13
+   },
+   {
+    "name": "Bruno G.",
+    "pos": "MID",
+    "starts": 1,
+    "minutes": 80,
+    "goals": 0,
+    "assists": 0,
+    "bps": 11
+   }
+  ]
+ }
 }
