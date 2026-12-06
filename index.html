@@ -41,24 +41,31 @@ button{cursor:pointer}
 <style>
 .bar{background:var(--red);color:#fff;padding:22px 0}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between}
-.bar h1{margin:0;font-size:clamp(34px,6vw,52px);line-height:1.05}
+.logo{display:flex;align-items:center;gap:14px}
+.mark{flex:none;width:clamp(48px,7vw,60px);height:clamp(48px,7vw,60px);border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center;font-size:clamp(26px,4vw,32px);line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.logo .by{font-size:13px;font-weight:600;letter-spacing:.38em;opacity:.85;margin-bottom:2px}
+.bar h1{margin:0;font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;font-size:clamp(40px,6.5vw,60px);line-height:.92;letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.12)}
+.tagline{font-size:15px;opacity:.92;margin-top:10px;font-style:italic}
 .bar .meta{font-size:15px;opacity:.92}
 .toplink{display:inline-block;margin-top:10px}
-.next{background:#fff;color:#111;border-radius:16px;padding:14px 20px 16px;min-width:min(340px,100%);box-shadow:0 10px 30px rgba(0,0,0,.22)}
-.next .lbl{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--red);text-transform:uppercase}
-.next .teams{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(28px,4.5vw,36px);line-height:1.05;margin-top:2px}
-.next .teams i{font-style:normal;color:#8a8f8c;font-size:.7em;margin:0 6px}
-.next .when{font-size:15px;color:#444;margin-top:2px}
-.next .clock{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:1px solid #e6e6e6;margin-top:10px;padding-top:10px}
-.next .clock b{font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:1;color:var(--red)}
-.next .clock span{font-size:13px;color:#555}
-@media(max-width:600px){.next{width:100%}}
+.next{text-align:right;color:#fff}
+.next .lbl{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.next .teams{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(28px,4.5vw,40px);line-height:1.05;margin-top:2px}
+.next .teams i{font-style:normal;opacity:.75;font-size:.7em;margin:0 8px}
+.next .when{font-size:15px;opacity:.92;margin-top:2px}
+.next .clock{margin-top:10px}
+.next .clock b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:1}
+.next .clock span{font-size:13px;opacity:.9}
+@media(max-width:600px){.next{text-align:left;width:100%;border-top:1px solid rgba(255,255,255,.3);padding-top:14px}}
 </style>
 <header class="bar">
   <div class="wrap">
     <div>
-      <h1>AZMM Red Prophet</h1>
-      <div class="meta" style="margin-top:4px">Call the XI. Call the score. Prove you know.</div>
+      <div class="logo">
+        <span class="mark" aria-hidden="true">★</span>
+        <div><div class="by">AZMM</div><h1>RED PROPHET</h1></div>
+      </div>
+      <div class="tagline">Call the XI. Call the score. Prove you know.</div>
       <a class="toplink" href="#how-it-works">How it works &amp; scoring</a>
     </div>
     <div class="next" aria-live="polite">
