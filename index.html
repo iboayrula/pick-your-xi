@@ -55,9 +55,9 @@ button{cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pitch{position:relative;aspect-ratio:68/82;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(180deg,var(--pitch) 0 10%,var(--pitch2) 10% 20%);box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .pitch svg{position:absolute;inset:0;width:100%;height:100%}
-.slot{position:absolute;transform:translate(-50%,-50%);width:clamp(64px,17%,96px);min-height:56px;border-radius:10px;border:2px dashed var(--chalk);background:rgba(0,0,0,.18);color:#fff;display:grid;place-items:center;text-align:center;padding:6px 4px;font-size:12px;line-height:1.15;transition:transform .15s}
+.slot{position:absolute;transform:translate(-50%,-50%);width:clamp(70px,18%,100px);min-height:56px;border-radius:10px;border:2px dashed var(--chalk);background:rgba(0,0,0,.18);color:#fff;display:grid;place-items:center;text-align:center;padding:6px 4px;font-size:12px;line-height:1.15;transition:transform .15s}
 .slot.full{border-style:solid;border-color:#fff;background:#fff;color:#111}
-.slot.full b{font-family:"Barlow Condensed",sans-serif;font-size:17px;display:block;overflow-wrap:anywhere}
+.slot.full b{font-family:"Barlow Condensed",sans-serif;font-size:clamp(13px,3.6vw,17px);display:block;overflow-wrap:normal;word-break:keep-all;white-space:nowrap}
 .slot small{font-size:11px;opacity:.75}
 .slot.target{transform:translate(-50%,-50%) scale(1.06);border-color:#ffd54a}
 .hint{min-height:22px;font-size:14px;color:var(--soft);margin-top:10px}
@@ -78,7 +78,7 @@ button{cursor:pointer}
         <rect x="16" y="68" width="36" height="12"/><rect x="25" y="75" width="18" height="5"/>
       </svg>
     </div>
-    <p class="hint" id="hint" aria-live="polite">Tap a player, then tap a spot on the pitch. On a computer you can also drag.</p>
+    <p class="hint" id="hint" aria-live="polite">Tap a player to choose his position, tap an empty spot to fill it, or drag on a computer.</p>
   </section>
 
 <style>
@@ -170,6 +170,34 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px}
   Squad and stats from Fantasy Premier League data, 6 Dec 2026. Picks lock 75 minutes before kick-off, before official team news.
 </footer>
 
+<style>
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
+.sheet-bg[hidden]{display:none}
+@media(min-width:700px){.sheet-bg{align-items:center}}
+.sheet{background:var(--bg);color:var(--ink);width:min(460px,100%);max-height:85vh;overflow:auto;border-radius:16px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.sheet h3{font-family:"Barlow Condensed",sans-serif;font-size:28px;line-height:1.1;margin:0 0 4px}
+.sheet .grp{font-size:13px;color:var(--soft);margin:14px 0 6px;font-weight:600}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;min-height:48px;margin-bottom:6px;font-size:16px}
+.opt small{color:var(--soft);font-size:13px;text-align:right}
+.opt.danger{color:var(--red)}
+.sheet details summary{cursor:pointer;font-size:14px;font-weight:600;margin:14px 0 6px;min-height:32px}
+.yesno{display:flex;gap:10px;margin-top:16px}
+.yesno button{flex:1;min-height:52px;border-radius:12px;font-weight:600;font-size:17px;border:1px solid var(--line);background:var(--card)}
+.yesno .yes{background:var(--red);color:#fff;border-color:var(--red)}
+.cancel{margin-top:10px;width:100%;min-height:46px;border:0;background:none;color:var(--soft);font-size:15px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+</style>
+<div class="sheet-bg" id="sheetBg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h3 id="sheetTitle"></h3>
+    <p class="note" id="sheetText" style="margin:0"></p>
+    <div id="sheetBody"></div>
+    <button class="cancel" data-act="close">Cancel</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
 <script>
 {
 const KO = Date.parse('2026-12-06T16:30:00Z');
@@ -186,45 +214,97 @@ const SQUAD = [
  ["Saka","MID","i",3,0,3.63,0,"Out: thigh, back 20 Dec"],["Zubimendi","MID","i",0,0,0.21,0.2,"Out: hamstring, back 13 Dec"],
  ["Havertz","FWD","a",4,1,3.45,3.2,""],["Gyökeres","FWD","a",0,1,1.15,0.8,""]
 ].map(([name,pos,status,g,a,xg,form,news]) => ({name,pos,status,g,a,xg,form,news}));
+const LINE = {GK:'goalkeeper', DEF:'defender', MID:'midfielder', FWD:'forward'};
+const GROUP = {GK:'Goalkeeper', DEF:'Defence', MID:'Midfield', FWD:'Attack'};
+const BACK4 = [['GK','GK','Goalkeeper',50,90],['DEF','LB','Left back',14,70],['DEF','LCB','Left centre-back',37,75],['DEF','RCB','Right centre-back',63,75],['DEF','RB','Right back',86,70]];
+const FRONT3 = [['FWD','LW','Left wing',18,24],['FWD','ST','Striker',50,18],['FWD','RW','Right wing',82,24]];
 const FORMS = {
- '433': [['GK',50,90],['DEF',14,70],['DEF',37,75],['DEF',63,75],['DEF',86,70],['MID',24,50],['MID',50,55],['MID',76,50],['FWD',18,24],['FWD',50,18],['FWD',82,24]],
- '4231':[['GK',50,90],['DEF',14,70],['DEF',37,75],['DEF',63,75],['DEF',86,70],['MID',35,57],['MID',65,57],['MID',16,37],['MID',50,39],['MID',84,37],['FWD',50,17]],
- '343': [['GK',50,90],['DEF',24,73],['DEF',50,76],['DEF',76,73],['MID',11,50],['MID',37,54],['MID',63,54],['MID',89,50],['FWD',18,24],['FWD',50,18],['FWD',82,24]]
+ '433': [...BACK4, ['MID','LCM','Left midfield',24,50],['MID','CM','Central midfield',50,55],['MID','RCM','Right midfield',76,50], ...FRONT3],
+ '4231':[...BACK4, ['MID','LDM','Left defensive mid',35,57],['MID','RDM','Right defensive mid',65,57],['MID','LAM','Left attacking mid',16,37],['MID','CAM','Central attacking mid',50,39],['MID','RAM','Right attacking mid',84,37],['FWD','ST','Striker',50,17]],
+ '343': [['GK','GK','Goalkeeper',50,90],['DEF','LCB','Left centre-back',24,73],['DEF','CB','Centre-back',50,76],['DEF','RCB','Right centre-back',76,73],['MID','LWB','Left wing-back',11,50],['MID','LCM','Left central mid',37,54],['MID','RCM','Right central mid',63,54],['MID','RWB','Right wing-back',89,50], ...FRONT3]
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state = {form:'433', xi:Array(11).fill(null), bench:Array(9).fill(null), sH:'', sA:'', scorer:'', saved:null};
-let sel = null, filter = 'ALL';
+let filter = 'ALL', pending = null, toastTimer = null;
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.xi) state = Object.assign(state, s); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 const locked = () => Date.now() >= LOCK;
 const player = n => SQUAD.find(p => p.name === n);
+const slots = () => FORMS[state.form];
 const where = n => { let i = state.xi.indexOf(n); if (i > -1) return ['xi', i]; i = state.bench.indexOf(n); return i > -1 ? ['bench', i] : null; };
+const spotName = (area, i) => area === 'xi' ? slots()[i][2] : 'Substitutes bench';
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2600); }
 
 function place(name, area, i) {
   if (locked() || !name) return;
   const from = where(name), old = state[area][i];
   if (from) state[from[0]][from[1]] = null;
   state[area][i] = name;
-  if (old && old !== name && from) state[from[0]][from[1]] = old;
-  state.saved = null; sel = null; save(); render();
+  if (old && old !== name) { if (from) state[from[0]][from[1]] = old; else toast(`${old} went back to the squad`); }
+  state.saved = null; save(); render();
 }
-function slotHTML(area, i, role, x, y) {
-  const n = state[area][i], p = n && player(n);
-  const pos = area === 'xi' ? `style="left:${x}%;top:${y}%"` : '';
-  return `<button class="slot ${n ? 'full' : ''}" data-area="${area}" data-i="${i}" ${n ? `draggable="true" data-name="${esc(n)}"` : ''} ${pos} aria-label="${n ? esc(n) + ', ' + role + '. Tap to remove' : 'Empty ' + role + ' spot'}">${n ? `<span><b>${esc(n)}</b><small>${esc(p.pos)}</small></span>` : `<span>+ ${role}</span>`}</button>`;
+function askPlace(name, area, i) {
+  const p = player(name); if (!p || p.status !== 'a') return;
+  const s = area === 'xi' ? slots()[i] : null;
+  if (s && s[0] !== p.pos) {
+    pending = [name, area, i];
+    return openSheet('Are you sure?', `${name} is a ${LINE[p.pos]}. Put him at ${s[2].toLowerCase()} anyway?`,
+      `<div class="yesno"><button class="no" data-act="no">No</button><button class="yes" data-act="yes">Yes, put him there</button></div>`);
+  }
+  closeSheet(); place(name, area, i);
+}
+function opt(name, area, i) {
+  const who = state[area][i], label = spotName(area, i);
+  const note = who === name ? 'here now' : who ? `${esc(who)} is there: swap` : '';
+  return `<button class="opt" data-act="put" data-name="${esc(name)}" data-area="${area}" data-i="${i}"><span>${esc(label)}</span><small>${note}</small></button>`;
+}
+function playerMenu(name) {
+  const p = player(name), f = slots();
+  const mine = f.map((s, i) => s[0] === p.pos ? opt(name, 'xi', i) : '').join('');
+  const others = ['GK','DEF','MID','FWD'].filter(g => g !== p.pos).map(g => {
+    const list = f.map((s, i) => s[0] === g ? opt(name, 'xi', i) : '').join('');
+    return list ? `<div class="grp">${GROUP[g]}</div>${list}` : '';
+  }).join('');
+  const b = state.bench.indexOf(null), w = where(name);
+  const bench = w && w[0] === 'bench' ? '' : b > -1 ? `<button class="opt" data-act="put" data-name="${esc(name)}" data-area="bench" data-i="${b}"><span>Substitutes bench</span><small>${9 - state.bench.filter(Boolean).length} spots left</small></button>` : '<p class="note">The bench is full.</p>';
+  const remove = w ? `<button class="opt danger" data-act="remove" data-name="${esc(name)}"><span>Remove from my team</span></button>` : '';
+  openSheet(`Where does ${name} play?`, `${GROUP[p.pos]} · G ${p.g} · A ${p.a} · xG ${p.xg.toFixed(2)}`,
+    `<div class="grp">Best fit: ${GROUP[p.pos].toLowerCase()}</div>${mine}${bench}<details><summary>Other positions</summary>${others}</details>${remove}`);
+}
+function slotMenu(area, i) {
+  const s = area === 'xi' ? slots()[i] : null, free = SQUAD.filter(p => p.status === 'a' && !where(p.name));
+  const row = p => `<button class="opt" data-act="put" data-name="${esc(p.name)}" data-area="${area}" data-i="${i}"><span>${esc(p.name)}</span><small>${p.pos} · form ${p.form.toFixed(1)}</small></button>`;
+  if (!s) return openSheet('Add a substitute', 'Any available player can sit on the bench.', free.map(row).join('') || '<p class="note">Everyone is already picked.</p>');
+  const fit = free.filter(p => p.pos === s[0]), rest = free.filter(p => p.pos !== s[0]);
+  openSheet(`Choose your ${s[2].toLowerCase()}`, `Players who usually play in ${GROUP[s[0]].toLowerCase()}:`,
+    (fit.map(row).join('') || '<p class="note">No unpicked players in this line.</p>') + (rest.length ? `<details><summary>Show other players</summary>${rest.map(row).join('')}</details>` : ''));
+}
+let lastFocus = null;
+function openSheet(title, text, body) {
+  lastFocus = document.activeElement;
+  $('sheetTitle').textContent = title; $('sheetText').textContent = text; $('sheetBody').innerHTML = body;
+  $('sheetBg').hidden = false; const first = $('sheetBody').querySelector('button'); (first || $('sheetBg').querySelector('.cancel')).focus();
+}
+function closeSheet() { $('sheetBg').hidden = true; pending = null; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+
+function slotHTML(area, i, s) {
+  const n = state[area][i], code = s ? s[1] : 'SUB', label = s ? s[2] : 'Substitute';
+  const pos = s ? `style="left:${s[3]}%;top:${s[4]}%"` : '';
+  const off = n && s && player(n).pos !== s[0] ? ' · out of position' : '';
+  return `<button class="slot ${n ? 'full' : ''}" data-area="${area}" data-i="${i}" ${n ? `draggable="true" data-name="${esc(n)}"` : ''} ${pos} aria-label="${n ? esc(n) + ', ' + label + off : 'Empty spot: ' + label}">${n ? `<span><b>${esc(n)}</b><small>${code}</small></span>` : `<span>+ ${code}</span>`}</button>`;
 }
 function render() {
   document.querySelectorAll('[data-form]').forEach(b => b.setAttribute('aria-pressed', b.dataset.form === state.form));
   document.querySelectorAll('[data-pos]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pos === filter));
   const pitch = $('pitch'); pitch.querySelectorAll('.slot').forEach(s => s.remove());
-  pitch.insertAdjacentHTML('beforeend', FORMS[state.form].map(([r,x,y], i) => slotHTML('xi', i, r, x, y)).join(''));
-  $('bench').innerHTML = state.bench.map((_, i) => slotHTML('bench', i, 'SUB')).join('');
+  pitch.insertAdjacentHTML('beforeend', slots().map((s, i) => slotHTML('xi', i, s)).join(''));
+  $('bench').innerHTML = state.bench.map((_, i) => slotHTML('bench', i, null)).join('');
   $('benchCount').textContent = `${state.bench.filter(Boolean).length} of 9`;
   $('squad').innerHTML = SQUAD.filter(p => filter === 'ALL' || p.pos === filter).map(p => {
     const w = where(p.name), out = p.status !== 'a';
-    const tag = w ? (w[0] === 'xi' ? 'In XI' : 'Bench') : '';
-    return `<button class="p ${out ? 'out' : ''} ${w ? 'used' : ''} ${sel === p.name ? 'sel' : ''}" data-name="${esc(p.name)}" ${out ? 'aria-disabled="true"' : 'draggable="true"'}>
+    const tag = w ? (w[0] === 'xi' ? slots()[w[1]][1] : 'Bench') : '';
+    return `<button class="p ${out ? 'out' : ''} ${w ? 'used' : ''}" data-name="${esc(p.name)}" ${out ? 'aria-disabled="true"' : 'draggable="true"'}>
       <span class="row"><span>${p.pos}</span><span class="tag">${out ? esc(p.news) : tag}</span></span><b>${esc(p.name)}</b>
       <span class="stats">G ${p.g} · A ${p.a} · xG ${p.xg.toFixed(2)} · form ${p.form.toFixed(1)}</span></button>`;
   }).join('');
@@ -234,17 +314,17 @@ function render() {
   $('sH').value = state.sH; $('sA').value = state.sA;
   const L = locked();
   document.querySelectorAll('input,select,#lockIn,#clear,[data-form]').forEach(el => el.disabled = L);
-  $('hint').textContent = L ? 'Picks are locked: official team news is out.' : sel ? `${sel} selected — now tap a spot on the pitch or bench.` : 'Tap a player, then tap a spot on the pitch. On a computer you can also drag.';
+  $('hint').textContent = L ? 'Picks are locked: official team news is out.' : 'Tap a player to choose his position, tap an empty spot to fill it, or drag on a computer.';
   showResult();
 }
 function showResult() {
   const r = $('result');
   if (!state.saved) { r.className = 'result'; r.innerHTML = ''; return; }
-  const f = FORMS[state.form], rows = ['FWD','MID','DEF','GK'].map(role => f.map((s, i) => s[0] === role ? state.xi[i] : null).filter(Boolean));
+  const f = slots(), rows = ['FWD','MID','DEF','GK'].map(role => f.map((s, i) => s[0] === role ? [state.xi[i], s[1]] : null).filter(Boolean));
   const scorer = state.scorer === 'none' ? 'No Arsenal goal' : state.scorer;
   r.className = 'result show';
   r.innerHTML = `<h3>My XI for Spurs v Arsenal</h3><div class="sub">${esc(state.form.split('').join('-'))} · picked ${esc(new Date(state.saved).toLocaleString([], {weekday:'short', hour:'2-digit', minute:'2-digit'}))}</div>
-    <div class="lines">${rows.map(l => `<div class="line">${l.map(n => `<span>${esc(n)}</span>`).join('')}</div>`).join('')}</div>
+    <div class="lines">${rows.map(l => `<div class="line">${l.map(([n, c]) => `<span>${esc(n)} <small style="opacity:.6">${c}</small></span>`).join('')}</div>`).join('')}</div>
     <div class="sub">Bench: ${esc(state.bench.filter(Boolean).join(', ') || 'none picked')}</div>
     <p style="margin:14px 0 0"><span class="big">Spurs ${esc(state.sH)} – ${esc(state.sA)} Arsenal</span><br><span class="sub">First Arsenal scorer: ${esc(scorer)}</span></p>
     <div class="actions"><button id="copy">Copy as text</button><button id="edit">Edit my picks</button></div>`;
@@ -261,32 +341,31 @@ function lockIn() {
 }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('button'); if (!t) return;
+  const t = e.target.closest('button'); if (!t) { if (e.target === $('sheetBg')) closeSheet(); return; }
+  const act = t.dataset.act;
+  if (act === 'close' || act === 'no') return closeSheet();
+  if (act === 'yes' && pending) { const [n, a, i] = pending; closeSheet(); return place(n, a, Number(i)); }
+  if (act === 'put') return askPlace(t.dataset.name, t.dataset.area, Number(t.dataset.i));
+  if (act === 'remove') { const w = where(t.dataset.name); if (w) state[w[0]][w[1]] = null; state.saved = null; save(); closeSheet(); return render(); }
   if (t.dataset.form && !locked()) { state.form = t.dataset.form; state.saved = null; save(); return render(); }
   if (t.dataset.pos) { filter = t.dataset.pos; return render(); }
-  if (t.id === 'clear') { state.xi = Array(11).fill(null); state.bench = Array(9).fill(null); state.saved = null; sel = null; save(); return render(); }
+  if (t.id === 'clear') { state.xi = Array(11).fill(null); state.bench = Array(9).fill(null); state.saved = null; save(); return render(); }
   if (t.id === 'lockIn') return lockIn();
   if (t.id === 'edit') { state.saved = null; save(); render(); return $('pitch').scrollIntoView({behavior:'smooth'}); }
   if (t.id === 'copy') {
-    const f = FORMS[state.form], txt = `My XI v Spurs (${state.form.split('').join('-')}): ${state.xi.join(', ')}. Bench: ${state.bench.filter(Boolean).join(', ')}. Prediction: Spurs ${state.sH}–${state.sA} Arsenal, first scorer ${state.scorer === 'none' ? 'none' : state.scorer}. #arsenalizmm`;
+    const txt = `My XI v Spurs (${state.form.split('').join('-')}): ${slots().map((s, i) => `${s[1]} ${state.xi[i]}`).join(', ')}. Bench: ${state.bench.filter(Boolean).join(', ')}. Prediction: Spurs ${state.sH}–${state.sA} Arsenal, first scorer ${state.scorer === 'none' ? 'none' : state.scorer}. #arsenalizmm`;
     navigator.clipboard.writeText(txt).then(() => t.textContent = 'Copied', () => t.textContent = 'Copy blocked here');
     return;
   }
-  if (t.classList.contains('p')) {
-    if (locked() || t.classList.contains('out')) return;
-    sel = sel === t.dataset.name ? null : t.dataset.name; return render();
-  }
-  if (t.classList.contains('slot')) {
-    if (locked()) return;
-    const area = t.dataset.area, i = Number(t.dataset.i);
-    if (sel) return place(sel, area, i);
-    if (state[area][i]) { state[area][i] = null; state.saved = null; save(); render(); }
-  }
+  if (locked()) return;
+  if (t.classList.contains('p')) { if (!t.classList.contains('out')) playerMenu(t.dataset.name); return; }
+  if (t.classList.contains('slot')) { const n = state[t.dataset.area][Number(t.dataset.i)]; return n ? playerMenu(n) : slotMenu(t.dataset.area, Number(t.dataset.i)); }
 });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheetBg').hidden) closeSheet(); });
 document.addEventListener('dragstart', e => { const n = e.target.closest('[data-name][draggable=true]'); if (n) e.dataTransfer.setData('text/plain', n.dataset.name); });
 document.addEventListener('dragover', e => { const s = e.target.closest('.slot'); if (s && !locked()) { e.preventDefault(); s.classList.add('target'); } });
 document.addEventListener('dragleave', e => { const s = e.target.closest('.slot'); if (s) s.classList.remove('target'); });
-document.addEventListener('drop', e => { const s = e.target.closest('.slot'); if (!s) return; e.preventDefault(); s.classList.remove('target'); place(e.dataTransfer.getData('text/plain'), s.dataset.area, Number(s.dataset.i)); });
+document.addEventListener('drop', e => { const s = e.target.closest('.slot'); if (!s) return; e.preventDefault(); s.classList.remove('target'); askPlace(e.dataTransfer.getData('text/plain'), s.dataset.area, Number(s.dataset.i)); });
 ['sH','sA'].forEach(id => $(id).addEventListener('input', () => { state[id] = $(id).value; state.saved = null; save(); showResult(); }));
 $('scorer').addEventListener('change', () => { state.scorer = $('scorer').value; state.saved = null; save(); showResult(); });
 
