@@ -51,7 +51,7 @@ button{cursor:pointer}
 <header class="bar">
   <div class="wrap">
     <div>
-      <div class="meta">Tottenham v Arsenal · Premier League · <span id="ko">Sun 6 Dec</span></div>
+      <div class="meta"><span id="matchName">Loading the next match…</span> · <span id="comp">Premier League</span> · <span id="ko"></span></div>
       <h1>AZMM Red Prophet</h1>
       <div class="meta" style="margin-top:4px">Call the XI. Call the score. Prove you know.</div>
     </div>
@@ -151,9 +151,9 @@ section.band{padding-top:20px;padding-bottom:8px}
   <h2 id="predHead">Your prediction</h2>
   <div class="predict">
     <div class="score">
-      <label>Spurs<input id="sH" type="number" min="0" max="15" inputmode="numeric" aria-label="Tottenham goals"></label>
+      <label><span id="homeLbl">Home</span><input id="sH" type="number" min="0" max="15" inputmode="numeric" aria-label="Home team goals"></label>
       <span class="dash">–</span>
-      <label>Arsenal<input id="sA" type="number" min="0" max="15" inputmode="numeric" aria-label="Arsenal goals"></label>
+      <label><span id="awayLbl">Away</span><input id="sA" type="number" min="0" max="15" inputmode="numeric" aria-label="Away team goals"></label>
     </div>
     <label class="field">Arsenal's first goalscorer<select id="scorer"></select></label>
     <button class="go" id="lockIn">Lock in my XI</button>
@@ -203,7 +203,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px}
 <section class="wrap info" id="how-it-works" aria-labelledby="infoHead">
   <h2 id="infoHead">How it works</h2>
   <p class="lead">AZMM Red Prophet is a free prediction game for Arsenal fans, made by @arsenalizmm. Before every match you pick the team you think starts, predict the score, and earn points when you're right and when your players deliver. No money, no betting, just bragging rights.</p>
-  <p class="callout"><b>Test round:</b> today's picks are saved on your own phone only. Screenshot your card and reply to the @arsenalizmm story. Points and leaderboards switch on in the next version.</p>
+  <p class="callout"><b>Test phase:</b> picks are saved on your own phone for now. Screenshot your card and reply to the @arsenalizmm story. Points and leaderboards switch on in the next version.</p>
 
   <div class="cols">
     <div>
@@ -262,7 +262,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px}
 </section>
 <footer class="wrap note">
   AZMM Red Prophet by @arsenalizmm. Fan-made, not affiliated with Arsenal FC or the Premier League. Picks are saved on this device only for now.
-  Squad and stats from Fantasy Premier League data, 6 Dec 2026. Picks lock 75 minutes before kick-off, before official team news. ★ AZMM rating: our own score out of 10, calculated from each match's official FPL bonus points; it is not an official player rating.
+  Squad, team news and stats from Fantasy Premier League data, updated <span id="updated">recently</span>. Picks lock 75 minutes before kick-off, before official team news. ★ AZMM rating: our own score out of 10, calculated from each match's official FPL bonus points; it is not an official player rating.
 </footer>
 
 <style>
@@ -303,24 +303,12 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px}
 
 <script>
 {
-const KO = Date.parse('2026-12-06T16:30:00Z');
-const LOCK = KO - 75 * 60 * 1000;
-const KEY = 'xi-tot-ars-2026-12-06';
-const SQUAD = [
- ["Raya","GK","a",0,0,0,2.2,""],["Arrizabalaga","GK","a",0,0,0,0.2,""],["Meslier","GK","a",0,0,0,0,""],
- ["Gabriel","DEF","a",1,0,2.01,2.4,""],["Konsa","DEF","a",1,0,0.64,2.0,""],["Calafiori","DEF","a",1,2,1.26,1.4,""],
- ["White","DEF","a",0,3,0.18,1.6,""],["J.Timber","DEF","a",1,0,0.56,2.8,""],["Hincapie","DEF","a",0,0,0.02,0.8,""],
- ["Mosquera","DEF","a",0,0,0,0,""],["Saliba","DEF","a",0,0,0.26,0.6,""],
- ["Ødegaard","MID","a",3,1,2.56,3.8,""],["Rice","MID","a",0,5,0.59,1.4,""],["Madueke","MID","a",2,1,1.46,4.2,""],
- ["Eze","MID","a",2,1,1.59,4.6,""],["Bruno G.","MID","a",2,0,0.86,2.0,""],["Tzolis","MID","a",0,2,0.44,1.2,""],
- ["Merino","MID","a",0,1,1.50,1.6,""],["Lewis-Skelly","MID","a",0,0,0.22,0.6,""],["Dowman","MID","a",0,0,0,0.2,""],
- ["Saka","MID","i",3,0,3.63,0,"Out: thigh, back 20 Dec"],["Zubimendi","MID","i",0,0,0.21,0.2,"Out: hamstring, back 13 Dec"],
- ["Havertz","FWD","a",4,1,3.45,3.2,""],["Gyökeres","FWD","a",0,1,1.15,0.8,""]
-].map(([name,pos,status,g,a,xg,form,news]) => ({name,pos,status,g,a,xg,form,news}));
-const HIST = {"Raya":[["@NEW","2-2",69,0,0,0,5],["MCI","2-2",90,0,0,0,12],["@BRE","1-1",90,0,0,0,13]],"Arrizabalaga":[["@NEW","2-2",20,0,0,0,4],["MCI","2-2",0,0,0,0,0],["@BRE","1-1",0,0,0,0,0]],"Meslier":[["@NEW","2-2",0,0,0,0,0],["MCI","2-2",0,0,0,0,0],["@BRE","1-1",0,0,0,0,0]],"Gabriel":[["@NEW","2-2",90,0,0,0,5],["MCI","2-2",90,0,0,0,4],["@BRE","1-1",90,0,0,0,16]],"J.Timber":[["@NEW","2-2",90,0,0,0,8],["MCI","2-2",90,1,0,0,11],["@BRE","1-1",29,0,0,0,0]],"Saliba":[["@NEW","2-2",0,0,0,0,0],["MCI","2-2",0,0,0,0,0],["@BRE","1-1",90,0,0,0,11]],"Lewis-Skelly":[["@NEW","2-2",20,0,0,0,5],["MCI","2-2",32,0,0,0,8],["@BRE","1-1",11,0,0,0,3]],"Calafiori":[["@NEW","2-2",90,0,0,0,4],["MCI","2-2",45,0,0,0,-4],["@BRE","1-1",0,0,0,0,0]],"Hincapie":[["@NEW","2-2",0,0,0,0,0],["MCI","2-2",45,0,0,0,1],["@BRE","1-1",90,0,0,0,7]],"White":[["@NEW","2-2",0,0,0,0,0],["MCI","2-2",0,0,0,0,0],["@BRE","1-1",60,0,0,1,30]],"Mosquera":[["@NEW","2-2",0,0,0,0,0],["MCI","2-2",0,0,0,0,0],["@BRE","1-1",0,0,0,0,0]],"Saka":[["@NEW","2-2",0,0,0,0,0],["MCI","2-2",0,0,0,0,0],["@BRE","1-1",0,0,0,0,0]],"Rice":[["@NEW","2-2",90,0,0,0,12],["MCI","2-2",0,0,0,0,0],["@BRE","1-1",29,0,0,0,3]],"Eze":[["@NEW","2-2",69,1,0,0,35],["MCI","2-2",32,0,1,0,15],["@BRE","1-1",90,1,0,0,28]],"Ødegaard":[["@NEW","2-2",90,0,1,0,24],["MCI","2-2",57,0,0,0,5],["@BRE","1-1",90,0,0,0,17]],"Madueke":[["@NEW","2-2",90,1,0,0,32],["MCI","2-2",79,0,0,0,20],["@BRE","1-1",78,0,0,1,14]],"Merino":[["@NEW","2-2",1,0,0,0,3],["MCI","2-2",57,0,1,0,13],["@BRE","1-1",78,0,0,1,13]],"Zubimendi":[["@NEW","2-2",0,0,0,0,0],["MCI","2-2",0,0,0,0,0],["@BRE","1-1",0,0,0,0,0]],"Dowman":[["@NEW","2-2",0,0,0,0,0],["MCI","2-2",10,0,0,0,2],["@BRE","1-1",0,0,0,0,0]],"Gyökeres":[["@NEW","2-2",1,0,0,0,-2],["MCI","2-2",32,0,0,0,-2],["@BRE","1-1",84,0,0,1,17]],"Havertz":[["@NEW","2-2",90,0,1,0,20],["MCI","2-2",90,1,0,0,30],["@BRE","1-1",5,0,0,0,4]],"Konsa":[["@NEW","2-2",90,0,0,0,15],["MCI","2-2",90,0,0,0,8],["@BRE","1-1",0,0,0,0,0]],"Bruno G.":[["@NEW","2-2",69,0,0,0,3],["MCI","2-2",90,0,0,0,17],["@BRE","1-1",60,0,0,1,14]],"Tzolis":[["@NEW","2-2",20,0,0,0,3],["MCI","2-2",57,0,0,0,9],["@BRE","1-1",11,0,0,0,2]]};
+// All match and squad data comes from data.json, which a GitHub Action refreshes automatically.
+let M = {}, KO = 0, LOCK = 0, KEY = 'rp', SQUAD = [];
+const ok = p => p.status === 'a' || p.status === 'd';   // a = available, d = doubtful (can still be picked)
 // AZMM rating: our own score out of 10, made from the official FPL bonus points system (BPS) of each match.
 const rate = bps => Math.min(10, Math.max(3, 6 + bps / 10));
-const games = n => (HIST[n] || []).map(([opp, sc, min, g, a, cs, bps]) => ({opp, sc, min, g, a, cs, r: min > 0 ? rate(bps) : null}));
+const games = n => ((player(n) || {}).hist || []).map(([opp, sc, min, g, a, cs, bps]) => ({opp, sc, min, g, a, cs, r: min > 0 ? rate(bps) : null}));
 const avgRate = n => { const r = games(n).filter(x => x.r !== null); return r.length ? r.reduce((t, x) => t + x.r, 0) / r.length : null; };
 const tier = r => { if (r === null) return ''; const x = Math.round(r * 10) / 10; return x >= 8 ? 'hi' : x >= 6.5 ? 'mid' : 'lo'; };
 const star = (r, cls = '') => r === null ? '<span class="rate none">–</span>' : `<span class="rate ${tier(r)} ${cls}">★ ${r.toFixed(1)}</span>`;
@@ -335,9 +323,9 @@ const FORMS = {
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let state = {form:'433', xi:Array(11).fill(null), bench:Array(9).fill(null), sH:'', sA:'', scorer:'', saved:null};
+const fresh = () => ({form:'433', xi:Array(11).fill(null), bench:Array(9).fill(null), sH:'', sA:'', scorer:'', saved:null});
+let state = fresh();
 let filter = 'ALL', pending = null, toastTimer = null;
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.xi) state = Object.assign(state, s); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 const locked = () => Date.now() >= LOCK;
 const player = n => SQUAD.find(p => p.name === n);
@@ -355,7 +343,7 @@ function place(name, area, i) {
   state.saved = null; save(); render();
 }
 function askPlace(name, area, i) {
-  const p = player(name); if (!p || p.status !== 'a') return;
+  const p = player(name); if (!p || !ok(p)) return;
   const s = area === 'xi' ? slots()[i] : null, old = state[area][i], from = where(name);
   const spot = s ? s[2].toLowerCase() : 'the bench';
   const msgs = [];
@@ -395,7 +383,7 @@ function playerMenu(name) {
     `<div class="grp">Last 3 matches · AZMM rating</div><div class="games">${recent}</div><div class="grp">Best fit: ${GROUP[p.pos].toLowerCase()}</div>${mine}${bench}<details><summary>Other positions</summary>${others}</details>${remove}`);
 }
 function slotMenu(area, i) {
-  const s = area === 'xi' ? slots()[i] : null, free = SQUAD.filter(p => p.status === 'a' && !where(p.name));
+  const s = area === 'xi' ? slots()[i] : null, free = SQUAD.filter(p => ok(p) && !where(p.name));
   const row = p => `<button class="opt" data-act="put" data-name="${esc(p.name)}" data-area="${area}" data-i="${i}"><span>${esc(p.name)}</span><small>${p.pos} · form ${p.form.toFixed(1)}</small></button>`;
   if (!s) return openSheet('Add a substitute', 'Any available player can sit on the bench.', free.map(row).join('') || '<p class="note">Everyone is already picked.</p>');
   const fit = free.filter(p => p.pos === s[0]), rest = free.filter(p => p.pos !== s[0]);
@@ -424,13 +412,13 @@ function render() {
   $('bench').innerHTML = state.bench.map((_, i) => slotHTML('bench', i, null)).join('');
   $('benchCount').textContent = `${state.bench.filter(Boolean).length} of 9`;
   $('squad').innerHTML = SQUAD.filter(p => filter === 'ALL' || p.pos === filter).map(p => {
-    const w = where(p.name), out = p.status !== 'a';
+    const w = where(p.name), out = !ok(p);
     const tag = w ? (w[0] === 'xi' ? slots()[w[1]][1] : 'Bench') : '';
     return `<button class="p ${out ? 'out' : ''} ${w ? 'used' : ''}" data-name="${esc(p.name)}" ${out ? 'aria-disabled="true"' : 'draggable="true"'}>
-      <span class="row"><span>${p.pos}</span><span class="tag">${out ? esc(p.news) : tag}</span></span><span class="nm"><b>${esc(p.name)}</b>${star(avgRate(p.name))}</span>
+      <span class="row"><span>${p.pos}</span><span class="tag">${out ? esc(p.news) : tag || (p.news ? '⚠ ' + esc(p.news) : '')}</span></span><span class="nm"><b>${esc(p.name)}</b>${star(avgRate(p.name))}</span>
       <span class="stats">G ${p.g} · A ${p.a} · xG ${p.xg.toFixed(2)} · form ${p.form.toFixed(1)}</span></button>`;
   }).join('');
-  const opts = SQUAD.filter(p => p.status === 'a' && p.pos !== 'GK');
+  const opts = SQUAD.filter(p => ok(p) && p.pos !== 'GK');
   $('scorer').innerHTML = `<option value="">Choose a player</option><option value="none">No Arsenal goal</option>` + opts.map(p => `<option ${state.scorer === p.name ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
   if (state.scorer === 'none') $('scorer').value = 'none';
   $('sH').value = state.sH; $('sA').value = state.sA;
@@ -445,10 +433,10 @@ function showResult() {
   const f = slots(), rows = ['FWD','MID','DEF','GK'].map(role => f.map((s, i) => s[0] === role ? [state.xi[i], s[1]] : null).filter(Boolean));
   const scorer = state.scorer === 'none' ? 'No Arsenal goal' : state.scorer;
   r.className = 'result show';
-  r.innerHTML = `<h3>My Red Prophet call: Spurs v Arsenal</h3><div class="sub">${esc(state.form.split('').join('-'))} · picked ${esc(new Date(state.saved).toLocaleString([], {weekday:'short', hour:'2-digit', minute:'2-digit'}))}</div>
+  r.innerHTML = `<h3>My Red Prophet call: ${esc(M.home)} v ${esc(M.away)}</h3><div class="sub">${esc(state.form.split('').join('-'))} · picked ${esc(new Date(state.saved).toLocaleString([], {weekday:'short', hour:'2-digit', minute:'2-digit'}))}</div>
     <div class="lines">${rows.map(l => `<div class="line">${l.map(([n, c]) => `<span>${esc(n)} <small style="opacity:.6">${c}</small></span>`).join('')}</div>`).join('')}</div>
     <div class="sub">Bench: ${esc(state.bench.filter(Boolean).join(', ') || 'none picked')}</div>
-    <p style="margin:14px 0 0"><span class="big">Spurs ${esc(state.sH)} – ${esc(state.sA)} Arsenal</span><br><span class="sub">First Arsenal scorer: ${esc(scorer)}</span></p>
+    <p style="margin:14px 0 0"><span class="big">${esc(M.home)} ${esc(state.sH)} – ${esc(state.sA)} ${esc(M.away)}</span><br><span class="sub">First Arsenal scorer: ${esc(scorer)}</span></p>
     <div class="actions"><button id="copy">Copy as text</button><button id="edit">Edit my picks</button></div>`;
 }
 function lockIn() {
@@ -457,7 +445,7 @@ function lockIn() {
   if (missing) return err.textContent = `Pick ${missing} more player${missing > 1 ? 's' : ''} for the starting XI.`;
   if (state.sH === '' || state.sA === '') return err.textContent = 'Add your score prediction.';
   if (!state.scorer) return err.textContent = "Choose Arsenal's first goalscorer, or No Arsenal goal.";
-  if (state.scorer === 'none' && Number(state.sA) > 0) return err.textContent = 'You predicted an Arsenal goal, so pick who scores first.';
+  if (state.scorer === 'none' && Number(M.arsenalHome ? state.sH : state.sA) > 0) return err.textContent = 'You predicted an Arsenal goal, so pick who scores first.';
   err.textContent = ''; state.saved = Date.now(); save(); render();
   $('result').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
@@ -475,7 +463,7 @@ document.addEventListener('click', e => {
   if (t.id === 'lockIn') return lockIn();
   if (t.id === 'edit') { state.saved = null; save(); render(); return $('pitch').scrollIntoView({behavior:'smooth'}); }
   if (t.id === 'copy') {
-    const txt = `My XI v Spurs (${state.form.split('').join('-')}): ${slots().map((s, i) => `${s[1]} ${state.xi[i]}`).join(', ')}. Bench: ${state.bench.filter(Boolean).join(', ')}. Prediction: Spurs ${state.sH}–${state.sA} Arsenal, first scorer ${state.scorer === 'none' ? 'none' : state.scorer}. #AZMMRedProphet @arsenalizmm`;
+    const txt = `My XI v ${M.arsenalHome ? M.away : M.home} (${state.form.split('').join('-')}): ${slots().map((s, i) => `${s[1]} ${state.xi[i]}`).join(', ')}. Bench: ${state.bench.filter(Boolean).join(', ')}. Prediction: ${M.home} ${state.sH}–${state.sA} ${M.away}, first scorer ${state.scorer === 'none' ? 'none' : state.scorer}. #AZMMRedProphet @arsenalizmm`;
     navigator.clipboard.writeText(txt).then(() => t.textContent = 'Copied', () => t.textContent = 'Copy blocked here');
     return;
   }
@@ -491,17 +479,28 @@ document.addEventListener('drop', e => { const s = e.target.closest('.slot'); if
 ['sH','sA'].forEach(id => $(id).addEventListener('input', () => { state[id] = $(id).value; state.saved = null; save(); showResult(); }));
 $('scorer').addEventListener('change', () => { state.scorer = $('scorer').value; state.saved = null; save(); showResult(); });
 
-$('ko').textContent = new Date(KO).toLocaleString([], {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
-let wasLocked = locked();
+const when = t => new Date(t).toLocaleString([], {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+let wasLocked = false;
 const tick = () => {
   const left = LOCK - Date.now();
   if (left <= 0) { $('countdown').textContent = 'Locked'; $('lockText').textContent = 'team news is out'; }
   else { const h = Math.floor(left / 36e5), m = Math.floor(left % 36e5 / 6e4), s = Math.floor(left % 6e4 / 1e3);
-    $('countdown').textContent = [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+    const d = Math.floor(h / 24), clock = [h % 24, m, s].map(v => String(v).padStart(2, '0')).join(':');
+    $('countdown').textContent = d ? `${d}d ${clock}` : clock;
     $('lockText').textContent = 'until picks lock at ' + new Date(LOCK).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
   if (locked() !== wasLocked) { wasLocked = locked(); render(); }
 };
-render(); tick(); const timer = setInterval(tick, 1000);
+function start(d) {
+  M = d.match; SQUAD = d.players; KO = Date.parse(M.kickoff); LOCK = KO - 75 * 60 * 1000; KEY = 'rp-' + M.id;
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.xi) state = Object.assign(fresh(), s); } catch (e) {}
+  $('matchName').textContent = `${M.home} v ${M.away}`; $('comp').textContent = M.competition || 'Premier League';
+  $('ko').textContent = when(KO); $('updated').textContent = when(d.updated);
+  $('homeLbl').textContent = M.home; $('awayLbl').textContent = M.away;
+  wasLocked = locked(); render(); tick(); setInterval(tick, 1000);
+}
+fetch('data.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(start)
+  .catch(() => { $('matchName').textContent = 'Could not load the next match. Please refresh in a minute.'; });
+
 }
 </script>
 </body>
