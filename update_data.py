@@ -72,6 +72,36 @@ def last_three(player_id, teams):
     return rows
 
 
+def last_finished_match(boot, arsenal):
+    """Facts from Arsenal's most recent finished match, used to calculate fans' points."""
+    teams = {t["id"]: t for t in boot["teams"]}
+    done = [f for f in get("fixtures/")
+            if arsenal["id"] in (f["team_h"], f["team_a"])
+            and (f["finished"] or f["finished_provisional"]) and f["team_h_score"] is not None]
+    if not done:
+        return None
+    f = max(done, key=lambda x: x["kickoff_time"])
+    # Per-player match stats for that gameweek. (If Arsenal ever play twice in one
+    # gameweek, these numbers would cover both games.)
+    stats = {e["id"]: e["stats"] for e in get(f"event/{f['event']}/live/")["elements"]}
+    players = []
+    for p in boot["elements"]:
+        s = stats.get(p["id"])
+        if p["team"] != arsenal["id"] or not s or s["minutes"] == 0:
+            continue
+        players.append({
+            "name": p["web_name"], "pos": POSITIONS[p["element_type"]],
+            "starts": s.get("starts", 0), "minutes": s["minutes"],
+            "goals": s["goals_scored"], "assists": s["assists"], "bps": s["bps"],
+        })
+    return {
+        "id": f["id"], "home": teams[f["team_h"]]["name"], "away": teams[f["team_a"]]["name"],
+        "homeGoals": f["team_h_score"], "awayGoals": f["team_a_score"],
+        "arsenalHome": f["team_h"] == arsenal["id"], "kickoff": f["kickoff_time"],
+        "finished": bool(f["finished"]), "players": players,
+    }
+
+
 def main():
     boot = get("bootstrap-static/")
     teams = {t["id"]: t for t in boot["teams"]}
@@ -98,7 +128,11 @@ def main():
         time.sleep(0.3)  # be polite to the FPL servers
 
     players.sort(key=lambda x: (ORDER[x["pos"]], -x["minutes"]))
-    data = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "match": match, "players": players}
+    last = last_finished_match(boot, arsenal)
+    if last:
+        print(f"Last finished match: {last['home']} {last['homeGoals']}-{last['awayGoals']} {last['away']}")
+    data = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "match": match, "players": players,
+            "lastMatch": last}
 
     with open("data.json", "w", encoding="utf-8") as file:
         json.dump(data, file, ensure_ascii=False, indent=1)

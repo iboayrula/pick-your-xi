@@ -69,7 +69,7 @@ button{cursor:pointer}
         <h1>RED PROPHET</h1>
       </div>
       <div class="tagline">Call the XI. Call the score. Prove you know.</div>
-      <a class="toplink" href="#how-it-works">How it works &amp; scoring</a>
+      <a class="toplink" href="#leaderboard">Leaderboard</a><span style="opacity:.6;margin:0 10px">·</span><a class="toplink" href="#how-it-works">How it works &amp; scoring</a>
     </div>
     <div class="next" aria-live="polite">
       <div class="lbl">Next match</div>
@@ -215,16 +215,44 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px}
 .award{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 .award b{font-family:"Barlow Condensed",sans-serif;font-size:21px;display:block}
 .soon{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.soon li{display:flex;gap:10px;align-items:baseline}
-.soon .st{font-size:12px;font-weight:600;border-radius:999px;padding:2px 0;white-space:nowrap;min-width:52px;text-align:center;flex:none}
+.soon li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:start}
+.soon .st{font-size:12px;font-weight:600;border-radius:999px;padding:2px 0;white-space:nowrap;width:58px;text-align:center;margin-top:3px}
 .st.now{background:#1f8a4c;color:#fff}.st.next{background:#e8b100;color:#1a1400}.st.later{background:var(--line);color:var(--ink)}
 .callout{background:var(--card);border-left:4px solid var(--red);border-radius:8px;padding:12px 14px;font-size:15px;margin:0 0 22px}
 .toplink{color:#fff;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 </style>
+<style>
+.lb{padding-top:28px;padding-bottom:8px}
+.lb h2{font-size:34px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.hero{border-radius:16px;padding:18px 20px;color:#fff;background:radial-gradient(130% 160% at 0% 0%,#ff3340,#d4111a 30%,#9e0c2c 65%,#4d0f3f);margin-bottom:12px;display:flex;align-items:center;gap:16px}
+.hero .cup{font-size:40px;line-height:1}
+.hero .t{font-size:13px;letter-spacing:.1em;text-transform:uppercase;opacity:.85;font-weight:600}
+.hero .n{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:32px;line-height:1.05}
+.hero .s{font-size:14px;opacity:.9}
+.rows{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rows li{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line);font-size:16px}
+.rows li:first-child{border-top:0}
+.rows li.me{background:var(--card);font-weight:600}
+.rows .rk{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:20px;color:var(--soft);text-align:center}
+.rows li:nth-child(-n+3) .rk{color:var(--red)}
+.rows .pt{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.rows .pt small{font-family:Inter,sans-serif;font-weight:400;font-size:12px;color:var(--soft);margin-left:6px}
+.lbnote{font-size:14px;color:var(--soft);margin:8px 0 0}
+</style>
+<section class="wrap lb" id="leaderboard" aria-labelledby="lbHead">
+  <h2 id="lbHead">Leaderboard</h2>
+  <div class="tabs" role="group" aria-label="Leaderboard period">
+    <button class="chip" data-lb="last" aria-pressed="true">Last match</button>
+    <button class="chip" data-lb="month" aria-pressed="false">Month</button>
+    <button class="chip" data-lb="season" aria-pressed="false">Season</button>
+  </div>
+  <div id="lbBody"><p class="lbnote">Loading…</p></div>
+</section>
 <section class="wrap info" id="how-it-works" aria-labelledby="infoHead">
   <h2 id="infoHead">How it works</h2>
   <p class="lead">AZMM Red Prophet is a free prediction game for Arsenal fans, made by @arsenalizmm. Before every match you pick the team you think starts, predict the score, and earn points when you're right and when your players deliver. No money, no betting, just bragging rights.</p>
-  <p class="callout"><b>New:</b> choose a Prophet name when you lock in, and your picks are saved online. Points and the leaderboard switch on very soon. Only this phone can change your picks, so don't clear your browser data.</p>
+  <p class="callout"><b>How it works:</b> choose a Prophet name when you lock in and your picks are saved online. Points are added after each match. Only this phone can change your picks, so don't clear your browser data.</p>
 
   <div class="cols">
     <div>
@@ -275,8 +303,8 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px}
   <h3 style="margin-top:28px">What's coming</h3>
   <ul class="soon">
     <li><span class="st now">Now</span><span>Call your XI with real squad news, ratings and position checks.</span></li>
-    <li><span class="st next">Next</span><span>Play with a username, picks saved online, automatic points and match leaderboards.</span></li>
-    <li><span class="st later">Later</span><span>Monthly and season leaderboards, shareable story cards, and squad data that updates itself after every match.</span></li>
+    <li><span class="st now">Now</span><span>Play with a Prophet name: picks saved online, automatic points, and weekly, monthly and season leaderboards.</span></li>
+    <li><span class="st later">Later</span><span>Shareable story cards for your result and a private league with your friends.</span></li>
   </ul>
   <h3 style="margin-top:28px">Add it to your home screen</h3>
   <p style="margin:0">Open the game in your phone's browser. <b>iPhone (Safari):</b> tap Share, then <b>Add to Home Screen</b>. <b>Android (Chrome):</b> tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>. Red Prophet then opens full screen from its own icon, like an app.</p>
@@ -499,6 +527,26 @@ async function sendPicks(username, token) {
     closeSheet(); err.textContent = 'No connection. Please try again.';
   } finally { btn.disabled = locked(); btn.textContent = state.saved ? 'Update my picks' : 'Lock in my XI'; }
 }
+let LB = null, lbTab = 'last';
+async function loadLeaderboard() {
+  try { LB = await fetch('/api/leaderboard', {cache: 'no-store'}).then(r => r.json()); } catch (e) { LB = {error: true}; }
+  drawLeaderboard();
+}
+function drawLeaderboard() {
+  document.querySelectorAll('[data-lb]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lb === lbTab));
+  const box = $('lbBody');
+  if (!LB || LB.error) { box.innerHTML = '<p class="lbnote">The leaderboard could not load. Please refresh in a minute.</p>'; return; }
+  if (!LB.last) { box.innerHTML = `<p class="lbnote">The first leaderboard appears after ${esc(M.home)} v ${esc(M.away)} (${esc(when(KO))}). Lock in your XI to be on it!</p>`; return; }
+  const view = lbTab === 'last' ? LB.last : lbTab === 'month' ? LB.month : {rows: LB.season};
+  const rows = view.rows || [];
+  const title = lbTab === 'last' ? 'Prophet of the week' : lbTab === 'month' ? 'Prophet of the month' : 'Season Prophet';
+  const sub = lbTab === 'last' ? `${LB.last.match.home} ${LB.last.match.homeGoals}–${LB.last.match.awayGoals} ${LB.last.match.away}`
+            : lbTab === 'month' ? `${view.name} · ${view.matches} match${view.matches === 1 ? '' : 'es'}` : 'All matches this season';
+  const me = fan && fan.username;
+  box.innerHTML = (rows.length ? `<div class="hero"><span class="cup" aria-hidden="true">🏆</span><div><div class="t">${title}</div><div class="n">${esc(rows[0].username)}</div><div class="s">${rows[0].points} pts · ${esc(sub)}</div></div></div>` : `<p class="lbnote">${esc(sub)}: no points yet.</p>`)
+    + (rows.length ? `<ol class="rows">${rows.slice(0, 20).map((r, i) => `<li class="${r.username === me ? 'me' : ''}"><span class="rk">${i + 1}</span><span>${esc(r.username)}${r.username === me ? ' (you)' : ''}</span><span class="pt">${r.points}${lbTab !== 'last' ? `<small>${r.played} played</small>` : ''}</span></li>`).join('')}</ol>` : '')
+    + (me && rows.length && !rows.slice(0, 20).some(r => r.username === me) ? (() => { const i = rows.findIndex(r => r.username === me); return i > -1 ? `<p class="lbnote">You: #${i + 1} with ${rows[i].points} pts</p>` : ''; })() : '');
+}
 async function loadCount() {
   try { const d = await fetch(`/api/count?match=${M.id}`, {cache: 'no-store'}).then(r => r.json());
     if (Number.isInteger(d.count)) $('count2').textContent = d.count === 1 ? '1 Prophet has called this match' : `${d.count} Prophets have called this match`;
@@ -515,6 +563,7 @@ document.addEventListener('click', e => {
   if (act === 'remove') { const w = where(t.dataset.name); if (w) state[w[0]][w[1]] = null; state.saved = null; save(); closeSheet(); return render(); }
   if (t.dataset.form && !locked()) { state.form = t.dataset.form; state.saved = null; save(); return render(); }
   if (t.dataset.pos) { filter = t.dataset.pos; return render(); }
+  if (t.dataset.lb) { lbTab = t.dataset.lb; return drawLeaderboard(); }
   if (t.id === 'clear') { state.xi = Array(11).fill(null); state.bench = Array(9).fill(null); state.saved = null; save(); return render(); }
   if (t.id === 'lockIn') return lockIn();
   if (t.id === 'edit') { state.saved = null; save(); render(); return $('pitch').scrollIntoView({behavior:'smooth'}); }
@@ -554,7 +603,7 @@ function start(d) {
   $('matchName').innerHTML = `${esc(M.home)}<i>v</i>${esc(M.away)}`; $('comp').textContent = M.competition || 'Premier League';
   $('ko').textContent = when(KO); $('updated').textContent = when(d.updated);
   $('homeLbl').textContent = M.home; $('awayLbl').textContent = M.away;
-  wasLocked = locked(); render(); tick(); setInterval(tick, 1000); loadCount();
+  wasLocked = locked(); render(); tick(); setInterval(tick, 1000); loadCount(); loadLeaderboard();
   if (state.saved) $('lockIn').textContent = 'Update my picks';
 }
 fetch('data.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(start)

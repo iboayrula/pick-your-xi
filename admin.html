@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Red Prophet Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Admin page for the account owner: enter the first scorer and calculate points after each match. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0e0d);--ink:light-dark(#111,#eef1ef);--soft:light-dark(#5b6660,#a3aea8);--line:light-dark(#e2e6e3,#26302b);--card:light-dark(#f4f6f5,#151a17);--red:light-dark(#d4111a,#ff4d55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+header{background:radial-gradient(130% 160% at 0% 0%,#ff3340,#d4111a 28%,#9e0c2c 62%,#4d0f3f);color:#fff;padding:22px max(4vw,16px)}
+header h1{margin:0;font:700 34px/1 "Barlow Condensed",sans-serif;letter-spacing:.01em}
+main{max-width:640px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.score{font:700 38px/1.05 "Barlow Condensed",sans-serif}
+.soft{color:var(--soft);font-size:14px}
+label{display:grid;gap:6px;font-size:14px;color:var(--soft);margin-top:12px}
+input,select{font:inherit;color:inherit;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+button{font:inherit;cursor:pointer;min-height:50px;border:0;border-radius:12px;padding:0 22px;background:var(--red);color:#fff;font-weight:600;margin-top:14px}
+button:disabled{opacity:.5;cursor:wait}
+.msg{margin-top:12px;font-size:15px;min-height:22px}
+.msg.bad{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><h1>RED PROPHET · ADMIN</h1><div style="opacity:.9;font-size:14px">Enter the first scorer and calculate points after each match.</div></header>
+<main>
+  <section class="card" id="login">
+    <label>Admin password<input id="pw" type="password" autocomplete="current-password"></label>
+    <button id="go">Open</button>
+    <p class="msg bad" id="loginMsg"></p>
+  </section>
+
+  <div id="panel" hidden>
+    <section class="card">
+      <div class="soft">Last finished match</div>
+      <div class="score" id="score"></div>
+      <div class="soft" id="meta"></div>
+    </section>
+    <section class="card">
+      <div class="soft">Started</div><div class="chips" id="starters"></div>
+      <div class="soft" style="margin-top:10px">Came on</div><div class="chips" id="subs"></div>
+      <div class="soft" style="margin-top:10px">Arsenal goalscorers</div><div class="chips" id="scorers"></div>
+    </section>
+    <section class="card">
+      <label>Who scored Arsenal's first goal?<select id="first"></select></label>
+      <button id="calc">Calculate points</button>
+      <p class="msg" id="calcMsg"></p>
+    </section>
+  </div>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const chips = (el, list) => { el.replaceChildren(...(list.length ? list : ['none']).map(t => Object.assign(document.createElement('span'), {textContent: t}))); };
+let pw = '';
+try { pw = sessionStorage.getItem('rp-admin') || ''; } catch (e) {}
+
+async function call(method, body) {
+  const r = await fetch('/api/admin', {method, headers: {'x-admin-password': pw, 'Content-Type': 'application/json'}, body: body ? JSON.stringify(body) : undefined, cache: 'no-store'});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Request failed');
+  return d;
+}
+async function load() {
+  try {
+    const d = await call('GET');
+    try { sessionStorage.setItem('rp-admin', pw); } catch (e) {}
+    $('login').hidden = true; $('panel').hidden = false;
+    const m = d.match;
+    $('score').textContent = `${m.home} ${m.homeGoals}–${m.awayGoals} ${m.away}`;
+    $('meta').textContent = `${new Date(m.kickoff).toLocaleString('en-GB', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})} · ${m.finished ? 'final' : 'not fully confirmed by FPL yet: wait an hour if you can'} · ${d.picks} fan${d.picks === 1 ? '' : 's'} picked this match`
+      + (d.scored ? ` · already scored (first scorer: ${d.scored.first_scorer}), you can recalculate` : '');
+    chips($('starters'), d.starters); chips($('subs'), d.subsOn);
+    chips($('scorers'), d.scorers.map(s => s.goals > 1 ? `${s.name} ×${s.goals}` : s.name));
+    const sel = $('first'); sel.replaceChildren();
+    if (d.arsenalGoals === 0) sel.append(new Option('No Arsenal goal', 'none'));
+    else { sel.append(new Option('Choose…', '')); d.scorers.forEach(s => sel.append(new Option(s.name, s.name))); }
+    if (d.scored) sel.value = d.scored.first_scorer;
+  } catch (e) {
+    $('login').hidden = false; $('panel').hidden = true; $('loginMsg').textContent = e.message;
+  }
+}
+$('go').onclick = () => { pw = $('pw').value; load(); };
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') { pw = $('pw').value; load(); } });
+$('calc').onclick = async () => {
+  const first = $('first').value, msg = $('calcMsg');
+  if (!first) { msg.className = 'msg bad'; msg.textContent = 'Choose the first scorer.'; return; }
+  $('calc').disabled = true; msg.className = 'msg'; msg.textContent = 'Calculating…';
+  try {
+    const d = await call('POST', {firstScorer: first});
+    msg.textContent = `Done: points calculated for ${d.scored} fan${d.scored === 1 ? '' : 's'}.` + (d.top.length ? ` Top scores: ${d.top.join(', ')}.` : '') + ' The leaderboard is updated.';
+    load();
+  } catch (e) { msg.className = 'msg bad'; msg.textContent = e.message; }
+  finally { $('calc').disabled = false; }
+};
+if (pw) load();
+}
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-# Refreshes data.json twice a day, so the app always shows Arsenal's next match,
+# Refreshes data.json three times a day, so the app always shows Arsenal's next match,
 # fresh team news and each player's last 3 matches. Vercel redeploys on every change.
 name: Update match data
 
@@ -6,6 +6,7 @@ on:
   schedule:
     - cron: "17 5 * * *"    # 05:17 UTC (07:17 in Sofia)
     - cron: "17 15 * * *"   # 15:17 UTC (17:17 in Sofia)
+    - cron: "47 20 * * *"   # 20:47 UTC (22:47 in Sofia), so evening results are ready the same night
   workflow_dispatch:         # adds a "Run workflow" button in the Actions tab
 
 permissions:
