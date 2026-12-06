@@ -167,7 +167,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px}
 </section>
 <footer class="wrap note">
   Prototype by @arsenalizmm. Fan-made, not affiliated with Arsenal FC or the Premier League. Picks are saved on this device only for now.
-  Squad and stats from Fantasy Premier League data, 6 Dec 2026. Picks lock 75 minutes before kick-off, before official team news.
+  Squad and stats from Fantasy Premier League data, 6 Dec 2026. Picks lock 75 minutes before kick-off, before official team news. ★ AZMM rating: our own score out of 10, calculated from each match's official FPL bonus points; it is not an official player rating.
 </footer>
 
 <style>
@@ -185,6 +185,14 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px}
 .yesno button{flex:1;min-height:52px;border-radius:12px;font-weight:600;font-size:17px;border:1px solid var(--line);background:var(--card)}
 .yesno .yes{background:var(--red);color:#fff;border-color:var(--red)}
 .cancel{margin-top:10px;width:100%;min-height:46px;border:0;background:none;color:var(--soft);font-size:15px}
+.rate{display:inline-flex;align-items:center;gap:2px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:15px;line-height:1;padding:4px 7px;border-radius:6px;white-space:nowrap;background:var(--line);color:var(--ink)}
+.rate.hi{background:#1f8a4c;color:#fff}.rate.mid{background:#e8b100;color:#1a1400}.rate.lo{background:#c63d2f;color:#fff}.rate.none{background:none;color:var(--soft)}
+.rate.big{font-size:18px;padding:5px 9px}
+.p .nm{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 6px}
+.games{display:grid;gap:6px}
+.game{display:grid;grid-template-columns:auto auto 1fr auto;gap:4px 12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+.game .opp{font-weight:600}.game .res{color:var(--soft);font-variant-numeric:tabular-nums}.game .det{color:var(--soft);font-size:13px}
+@media(max-width:380px){.game{grid-template-columns:auto 1fr auto}.game .res{display:none}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:calc(100% - 32px)}
 .toast[hidden]{display:none}
 </style>
@@ -214,6 +222,13 @@ const SQUAD = [
  ["Saka","MID","i",3,0,3.63,0,"Out: thigh, back 20 Dec"],["Zubimendi","MID","i",0,0,0.21,0.2,"Out: hamstring, back 13 Dec"],
  ["Havertz","FWD","a",4,1,3.45,3.2,""],["Gyökeres","FWD","a",0,1,1.15,0.8,""]
 ].map(([name,pos,status,g,a,xg,form,news]) => ({name,pos,status,g,a,xg,form,news}));
+const HIST = {"Raya":[["@NEW","2-2",69,0,0,0,5],["MCI","2-2",90,0,0,0,12],["@BRE","1-1",90,0,0,0,13]],"Arrizabalaga":[["@NEW","2-2",20,0,0,0,4],["MCI","2-2",0,0,0,0,0],["@BRE","1-1",0,0,0,0,0]],"Meslier":[["@NEW","2-2",0,0,0,0,0],["MCI","2-2",0,0,0,0,0],["@BRE","1-1",0,0,0,0,0]],"Gabriel":[["@NEW","2-2",90,0,0,0,5],["MCI","2-2",90,0,0,0,4],["@BRE","1-1",90,0,0,0,16]],"J.Timber":[["@NEW","2-2",90,0,0,0,8],["MCI","2-2",90,1,0,0,11],["@BRE","1-1",29,0,0,0,0]],"Saliba":[["@NEW","2-2",0,0,0,0,0],["MCI","2-2",0,0,0,0,0],["@BRE","1-1",90,0,0,0,11]],"Lewis-Skelly":[["@NEW","2-2",20,0,0,0,5],["MCI","2-2",32,0,0,0,8],["@BRE","1-1",11,0,0,0,3]],"Calafiori":[["@NEW","2-2",90,0,0,0,4],["MCI","2-2",45,0,0,0,-4],["@BRE","1-1",0,0,0,0,0]],"Hincapie":[["@NEW","2-2",0,0,0,0,0],["MCI","2-2",45,0,0,0,1],["@BRE","1-1",90,0,0,0,7]],"White":[["@NEW","2-2",0,0,0,0,0],["MCI","2-2",0,0,0,0,0],["@BRE","1-1",60,0,0,1,30]],"Mosquera":[["@NEW","2-2",0,0,0,0,0],["MCI","2-2",0,0,0,0,0],["@BRE","1-1",0,0,0,0,0]],"Saka":[["@NEW","2-2",0,0,0,0,0],["MCI","2-2",0,0,0,0,0],["@BRE","1-1",0,0,0,0,0]],"Rice":[["@NEW","2-2",90,0,0,0,12],["MCI","2-2",0,0,0,0,0],["@BRE","1-1",29,0,0,0,3]],"Eze":[["@NEW","2-2",69,1,0,0,35],["MCI","2-2",32,0,1,0,15],["@BRE","1-1",90,1,0,0,28]],"Ødegaard":[["@NEW","2-2",90,0,1,0,24],["MCI","2-2",57,0,0,0,5],["@BRE","1-1",90,0,0,0,17]],"Madueke":[["@NEW","2-2",90,1,0,0,32],["MCI","2-2",79,0,0,0,20],["@BRE","1-1",78,0,0,1,14]],"Merino":[["@NEW","2-2",1,0,0,0,3],["MCI","2-2",57,0,1,0,13],["@BRE","1-1",78,0,0,1,13]],"Zubimendi":[["@NEW","2-2",0,0,0,0,0],["MCI","2-2",0,0,0,0,0],["@BRE","1-1",0,0,0,0,0]],"Dowman":[["@NEW","2-2",0,0,0,0,0],["MCI","2-2",10,0,0,0,2],["@BRE","1-1",0,0,0,0,0]],"Gyökeres":[["@NEW","2-2",1,0,0,0,-2],["MCI","2-2",32,0,0,0,-2],["@BRE","1-1",84,0,0,1,17]],"Havertz":[["@NEW","2-2",90,0,1,0,20],["MCI","2-2",90,1,0,0,30],["@BRE","1-1",5,0,0,0,4]],"Konsa":[["@NEW","2-2",90,0,0,0,15],["MCI","2-2",90,0,0,0,8],["@BRE","1-1",0,0,0,0,0]],"Bruno G.":[["@NEW","2-2",69,0,0,0,3],["MCI","2-2",90,0,0,0,17],["@BRE","1-1",60,0,0,1,14]],"Tzolis":[["@NEW","2-2",20,0,0,0,3],["MCI","2-2",57,0,0,0,9],["@BRE","1-1",11,0,0,0,2]]};
+// AZMM rating: our own score out of 10, made from the official FPL bonus points system (BPS) of each match.
+const rate = bps => Math.min(10, Math.max(3, 6 + bps / 10));
+const games = n => (HIST[n] || []).map(([opp, sc, min, g, a, cs, bps]) => ({opp, sc, min, g, a, cs, r: min > 0 ? rate(bps) : null}));
+const avgRate = n => { const r = games(n).filter(x => x.r !== null); return r.length ? r.reduce((t, x) => t + x.r, 0) / r.length : null; };
+const tier = r => { if (r === null) return ''; const x = Math.round(r * 10) / 10; return x >= 8 ? 'hi' : x >= 6.5 ? 'mid' : 'lo'; };
+const star = (r, cls = '') => r === null ? '<span class="rate none">–</span>' : `<span class="rate ${tier(r)} ${cls}">★ ${r.toFixed(1)}</span>`;
 const LINE = {GK:'goalkeeper', DEF:'defender', MID:'midfielder', FWD:'forward'};
 const GROUP = {GK:'Goalkeeper', DEF:'Defence', MID:'Midfield', FWD:'Attack'};
 const BACK4 = [['GK','GK','Goalkeeper',50,90],['DEF','LB','Left back',14,70],['DEF','LCB','Left centre-back',37,75],['DEF','RCB','Right centre-back',63,75],['DEF','RB','Right back',86,70]];
@@ -276,8 +291,13 @@ function playerMenu(name) {
   const b = state.bench.indexOf(null), w = where(name);
   const bench = w && w[0] === 'bench' ? '' : b > -1 ? `<button class="opt" data-act="put" data-name="${esc(name)}" data-area="bench" data-i="${b}"><span>Substitutes bench</span><small>${9 - state.bench.filter(Boolean).length} spots left</small></button>` : '<p class="note">The bench is full.</p>';
   const remove = w ? `<button class="opt danger" data-act="remove" data-name="${esc(name)}"><span>Remove from my team</span></button>` : '';
-  openSheet(`Where does ${name} play?`, `${GROUP[p.pos]} · G ${p.g} · A ${p.a} · xG ${p.xg.toFixed(2)}`,
-    `<div class="grp">Best fit: ${GROUP[p.pos].toLowerCase()}</div>${mine}${bench}<details><summary>Other positions</summary>${others}</details>${remove}`);
+  const recent = games(name).map(x => {
+    const away = x.opp[0] === '@', [h, a] = x.sc.split('-').map(Number), us = away ? a : h, them = away ? h : a;
+    const res = us > them ? 'W' : us < them ? 'L' : 'D', bits = [x.g ? `${x.g} goal${x.g > 1 ? 's' : ''}` : '', x.a ? `${x.a} assist${x.a > 1 ? 's' : ''}` : '', x.cs ? 'clean sheet' : ''].filter(Boolean).join(', ');
+    return `<div class="game"><span class="opp">${away ? '@ ' + x.opp.slice(1) : 'v ' + x.opp}</span><span class="res">${res} ${us}–${them}</span><span class="det">${x.min ? x.min + "'" + (bits ? ' · ' + bits : '') : 'Did not play'}</span>${star(x.r, 'big')}</div>`;
+  }).join('');
+  openSheet(`Where does ${name} play?`, `${GROUP[p.pos]} · season: G ${p.g} · A ${p.a} · xG ${p.xg.toFixed(2)}`,
+    `<div class="grp">Last 3 matches · AZMM rating</div><div class="games">${recent}</div><div class="grp">Best fit: ${GROUP[p.pos].toLowerCase()}</div>${mine}${bench}<details><summary>Other positions</summary>${others}</details>${remove}`);
 }
 function slotMenu(area, i) {
   const s = area === 'xi' ? slots()[i] : null, free = SQUAD.filter(p => p.status === 'a' && !where(p.name));
@@ -312,7 +332,7 @@ function render() {
     const w = where(p.name), out = p.status !== 'a';
     const tag = w ? (w[0] === 'xi' ? slots()[w[1]][1] : 'Bench') : '';
     return `<button class="p ${out ? 'out' : ''} ${w ? 'used' : ''}" data-name="${esc(p.name)}" ${out ? 'aria-disabled="true"' : 'draggable="true"'}>
-      <span class="row"><span>${p.pos}</span><span class="tag">${out ? esc(p.news) : tag}</span></span><b>${esc(p.name)}</b>
+      <span class="row"><span>${p.pos}</span><span class="tag">${out ? esc(p.news) : tag}</span></span><span class="nm"><b>${esc(p.name)}</b>${star(avgRate(p.name))}</span>
       <span class="stats">G ${p.g} · A ${p.a} · xG ${p.xg.toFixed(2)} · form ${p.form.toFixed(1)}</span></button>`;
   }).join('');
   const opts = SQUAD.filter(p => p.status === 'a' && p.pos !== 'GK');
