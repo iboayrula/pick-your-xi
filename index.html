@@ -6,6 +6,7 @@
 <title>AZMM Red Prophet</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#d4111a">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -45,7 +46,7 @@ button{cursor:pointer}
 .bar .wrap{position:relative;z-index:1}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:14px}
-.mark{flex:none;outline:3px solid rgba(255,255,255,.35);outline-offset:4px;width:clamp(48px,7vw,60px);height:clamp(48px,7vw,60px);border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center;font-size:clamp(26px,4vw,32px);line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mark{flex:none;width:clamp(56px,8vw,72px);height:clamp(56px,8vw,72px);filter:drop-shadow(0 6px 14px rgba(0,0,0,.3))}
 .logo .by{font-size:13px;font-weight:600;letter-spacing:.38em;opacity:.85;margin-bottom:2px}
 .bar h1{margin:0;font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;font-size:clamp(40px,6.5vw,60px);line-height:.92;letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.12)}
 .tagline{font-size:15px;opacity:.92;margin-top:10px;font-style:italic}
@@ -65,8 +66,8 @@ button{cursor:pointer}
   <div class="wrap">
     <div>
       <div class="logo">
-        <span class="mark" aria-hidden="true">★</span>
-        <div><div class="by">AZMM</div><h1>RED PROPHET</h1></div>
+        <img class="mark" src="/logo.svg" alt="" width="60" height="60">
+        <h1>RED PROPHET</h1>
       </div>
       <div class="tagline">Call the XI. Call the score. Prove you know.</div>
       <a class="toplink" href="#how-it-works">How it works &amp; scoring</a>
