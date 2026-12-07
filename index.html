@@ -702,8 +702,8 @@ const PARTS = [
 const partsOf = b => PARTS.filter(([k]) => b[k] > 0).map(([k, label]) => [label(b[k]), b[k]]);
 async function loadMe() {
   if (!fan) { $('meBox').innerHTML = ''; return; }
-  try { const r = await fetch(`/api/me?username=${encodeURIComponent(fan.username)}`, {cache: 'no-store'}); ME = r.ok ? await r.json() : null;
-    if (r.status === 404) { fan = null; try { localStorage.removeItem('rp-fan'); } catch (e) {} }   // name was deleted: start fresh
+  try { const r = await fetch(`/api/me?username=${encodeURIComponent(fan.username)}`, {cache: 'no-store'}); ME = await r.json().catch(() => null); if (!r.ok && r.status !== 404) ME = null;
+    if (r.status === 404 && ME && ME.error === 'Unknown username') { fan = null; try { localStorage.removeItem('rp-fan'); } catch (e) {} }   // name was deleted: start fresh
   } catch (e) { ME = null; }
   drawMe();
 }

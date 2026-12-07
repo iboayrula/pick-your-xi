@@ -46,5 +46,6 @@ export function cleanName(raw) {
   return { name };
 }
 
-// Safe "equals" filter for any text (quotes it for the database's REST API).
-export const eqText = v => 'eq.' + encodeURIComponent('"' + String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"');
+// "Equals" filter for any text. For eq the database takes everything after "eq." literally,
+// so the name only needs URL-encoding (no quotes: those would become part of the name).
+export const eqText = v => 'eq.' + encodeURIComponent(String(v));
