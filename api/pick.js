@@ -32,7 +32,8 @@ export default async function handler(req, res) {
     let fanId, token = null;
     if (b.token) {
       const found = await db(`fans?username=eq.${encodeURIComponent(username)}&select=id,token_hash`);
-      if (!found.length || found[0].token_hash !== hash(String(b.token))) {
+      if (!found.length) return res.status(410).json({ error: 'Your Prophet name was removed. Choose a new one.', reset: true });
+      if (found[0].token_hash !== hash(String(b.token))) {
         return res.status(401).json({ error: 'This username belongs to another phone.' });
       }
       fanId = found[0].id;
