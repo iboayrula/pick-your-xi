@@ -27,6 +27,11 @@ button:disabled{opacity:.5;cursor:wait}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .chips span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.fun{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em;gap:8px 10px;align-items:center;margin-top:12px;font-size:14px}
+.fun .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.fun .bar i{display:block;height:100%;background:var(--red);border-radius:7px}
+.fun b{font-variant-numeric:tabular-nums;text-align:right}
+.fun .side{color:var(--soft)}
 </style>
 </head>
 <body>
@@ -39,6 +44,11 @@ button:disabled{opacity:.5;cursor:wait}
   </section>
 
   <div id="panel" hidden>
+    <section class="card" id="funnelCard">
+      <div class="soft">Drop-off · <span id="funnelMatch"></span></div>
+      <div class="fun" id="funnel"></div>
+      <p class="soft" id="funnelNote" style="margin:12px 0 0"></p>
+    </section>
     <section class="card">
       <div class="soft">Last finished match</div>
       <div class="score" id="score"></div>
@@ -84,9 +94,30 @@ async function load() {
     if (d.arsenalGoals === 0) sel.append(new Option('No Arsenal goal', 'none'));
     else { sel.append(new Option('Choose…', '')); d.scorers.forEach(s => sel.append(new Option(s.name, s.name))); }
     if (d.scored) sel.value = d.scored.first_scorer;
+    drawFunnel(d.funnel);
   } catch (e) {
     $('login').hidden = false; $('panel').hidden = true; $('loginMsg').textContent = e.message;
   }
+}
+// Each phone counts once per step. Main steps show as a share of everyone who opened the app.
+const STEPS = [['open', 'Opened the app'], ['name', 'Picked a name (welcome)', 1], ['skip', 'Skipped the name', 1], ['lastxi', 'Used "last XI"', 1],
+  ['first', 'Placed a first player'], ['xi', 'Completed the XI'], ['lock', 'Pressed Lock in'], ['saved', 'Saved picks'], ['share', 'Shared a story', 1]];
+function drawFunnel(f) {
+  const box = $('funnel');
+  if (!f) { $('funnelMatch').textContent = 'not set up'; box.replaceChildren(); $('funnelNote').textContent = 'Run supabase-step3.sql in Supabase to start counting.'; return; }
+  $('funnelMatch').textContent = f.match;
+  const c = f.counts, open = c.open || 0;
+  box.innerHTML = STEPS.map(([k, label, side]) => {
+    const n = c[k] || 0, pct = open ? Math.round(n / open * 100) : 0;
+    return `<span class="${side ? 'side' : ''}">${side ? '↳ ' : ''}${label}</span><span class="bar"><i style="width:${pct}%"></i></span><b>${n} · ${pct}%</b>`;
+  }).join('');
+  $('funnelNote').textContent = open ? `Biggest drop: ${biggestDrop(c)}` : 'No visits counted yet for this match.';
+}
+function biggestDrop(c) {
+  const main = ['open', 'first', 'xi', 'lock', 'saved'], names = {open: 'opening', first: 'first player', xi: 'full XI', lock: 'Lock in', saved: 'saved'};
+  let worst = null;
+  for (let i = 1; i < main.length; i++) { const a = c[main[i - 1]] || 0, b = c[main[i]] || 0, lost = a - b; if (a && (!worst || lost > worst[2])) worst = [main[i - 1], main[i], lost, a]; }
+  return worst ? `${worst[2]} of ${worst[3]} stopped between ${names[worst[0]]} and ${names[worst[1]]}.` : '–';
 }
 $('go').onclick = () => { pw = $('pw').value; load(); };
 $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') { pw = $('pw').value; load(); } });

@@ -107,6 +107,11 @@ button{cursor:pointer}
 .shape{margin:10px 0 0;font-size:15px;color:var(--soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .shape b{color:var(--ink)}
 .chip.custom{display:inline-flex;align-items:center;background:var(--red);color:#fff;border-color:var(--red);cursor:default}
+.quick{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:12px 16px;min-height:52px;border:1.5px dashed var(--red);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.quick small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.welcome-steps{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px;font-size:14px;color:var(--soft)}
+.welcome-steps span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.skip{display:block;margin:10px auto 0;background:none;border:0;color:var(--soft);text-decoration:underline;font:inherit;font-size:14px;min-height:40px;cursor:pointer}
 .linkbtn{background:none;border:0;padding:8px 4px;min-height:40px;color:var(--red);font-weight:600;text-decoration:underline;cursor:pointer}
 .shirt .no.s{font-size:clamp(12px,3.4vw,17px);top:39%}
 .slot.target{transform:translate(-50%,-50%) scale(1.06);border-color:#ffd54a}
@@ -122,6 +127,7 @@ button{cursor:pointer}
       <span id="customChip"></span>
       <button class="chip" id="clear" style="margin-left:auto">Clear</button>
     </div>
+    <div id="quickBox"></div>
     <div class="pitch" id="pitch">
       <svg viewBox="0 0 68 82" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".35">
         <rect x="2" y="2" width="64" height="78"/><line x1="2" y1="41" x2="66" y2="41"/><circle cx="34" cy="41" r="7"/>
@@ -388,6 +394,82 @@ let M = {}, KO = 0, LOCK = 0, KEY = 'rp', SQUAD = [];
 // FPL lists wingers as midfielders. These players are shown as forwards and can also play midfield without a warning.
 const POS_FIX = {'Saka': ['FWD', 'MID'], 'Madueke': ['FWD', 'MID'], 'Eze': ['FWD', 'MID'], 'Tzolis': ['FWD', 'MID'], 'Dowman': ['FWD', 'MID']};
 const fits = (p, line) => p.pos === line || p.alt === line;
+let LAST = null;   // Arsenal's last match from data.json (used for "Start from last XI")
+
+// Anonymous drop-off counts: a random id for this phone, each step counted once per match.
+let VID = '';
+try { VID = localStorage.getItem('rp-vid') || ''; } catch (e) {}
+if (!/^[a-f0-9]{16,32}$/.test(VID)) { VID = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('rp-vid', VID); } catch (e) {} }
+function track(step) {
+  if (!M.id) return;
+  const k = 'rp-tr-' + M.id; let done = [];
+  try { done = JSON.parse(localStorage.getItem(k)) || []; } catch (e) {}
+  if (done.includes(step)) return;
+  done.push(step); try { localStorage.setItem(k, JSON.stringify(done)); } catch (e) {}
+  fetch('/api/track', {method: 'POST', headers: {'Content-Type': 'application/json'}, keepalive: true,
+    body: JSON.stringify({visitor: VID, match: M.id, step})}).catch(() => {});
+}
+
+// Where each player usually plays, so "last XI" lands them in sensible spots.
+const PREF = {'Calafiori': ['LB', 'LCB'], 'Lewis-Skelly': ['LB'], 'Hincapie': ['LB', 'LCB'], 'J.Timber': ['RB'], 'White': ['RB'],
+  'Gabriel': ['LCB'], 'Saliba': ['RCB'], 'Konsa': ['RCB'], 'Mosquera': ['RCB', 'CB'],
+  'Rice': ['LCM', 'LDM', 'CM'], 'Zubimendi': ['CM', 'RDM', 'LDM'], 'Bruno G.': ['CM', 'RCM', 'RDM'], 'Merino': ['LCM', 'LDM'], 'Ødegaard': ['RCM', 'CAM'],
+  'Eze': ['LW', 'LAM', 'CAM'], 'Tzolis': ['LW', 'LAM'], 'Saka': ['RW', 'RAM'], 'Madueke': ['RW', 'RAM'], 'Dowman': ['RW', 'LW'],
+  'Gyökeres': ['ST'], 'Havertz': ['ST', 'CAM']};
+function lastXIPlan() {
+  if (!LAST || !LAST.players) return null;
+  const starters = LAST.players.filter(p => p.starts > 0).map(p => player(p.name)).filter(Boolean);
+  if (starters.length < 8) return null;
+  const avail = starters.filter(ok);
+  let best = null;
+  for (const form of ['433', '4231', '343']) {
+    const sl = FORMS[form], xi = Array(11).fill(null), used = new Set(); let prefHits = 0;
+    const put = (p, test) => { const i = sl.findIndex((s, k) => !xi[k] && test(s)); if (i > -1) { xi[i] = p.name; used.add(p.name); return true; } return false; };
+    for (const p of avail) for (const code of PREF[p.name] || []) { if (!used.has(p.name) && put(p, s => s[1] === code)) prefHits++; }
+    for (const p of avail) if (!used.has(p.name)) put(p, s => s[0] === p.pos);
+    for (const p of avail) if (!used.has(p.name)) put(p, s => fits(p, s[0]));
+    const score = xi.filter(Boolean).length * 100 + prefHits;
+    if (!best || score > best.score) best = {form, xi, score};
+  }
+  const out = starters.filter(p => !ok(p)).map(p => p.name);
+  return {form: best.form, xi: best.xi, out, opp: LAST.arsenalHome ? LAST.away : LAST.home};
+}
+function useLastXI() {
+  const plan = lastXIPlan(); if (!plan || locked()) return;
+  state.form = plan.form; state.custom = {}; state.xi = plan.xi;
+  state.bench = state.bench.map(n => n && plan.xi.includes(n) ? null : n);
+  state.saved = null; save(); render(); track('lastxi'); track('first'); if (state.xi.every(Boolean)) track('xi');
+  toast(plan.out.length ? `Last XI loaded. ${plan.out.join(', ')} can't play, so fill that spot.` : `Last XI v ${plan.opp} loaded. Tweak it, then call the score.`);
+}
+function drawQuick() {
+  const plan = !locked() && state.xi.every(n => !n) ? lastXIPlan() : null;
+  $('quickBox').innerHTML = plan ? `<button class="quick" id="lastXI"><span aria-hidden="true">⚡</span><span>Start from Arsenal's last XI<small>The team that started v ${esc(plan.opp)}. Then make your changes.</small></span></button>` : '';
+}
+
+// First visit: welcome screen with an optional Prophet name.
+function showWelcome(msg = '') {
+  try { localStorage.setItem('rp-welcomed', '1'); } catch (e) {}   // shown once; the name is asked again at Lock in anyway
+  openSheet('Welcome to Red Prophet 🔮', 'Pick the XI · Call the score · Climb the table. Free, about a minute.',
+    `<label for="wname" style="display:block;margin-top:14px;font-weight:600">Choose your Prophet name</label>
+     <input id="wname" maxlength="20" autocomplete="nickname" placeholder="e.g. gooner_ibo" style="width:100%;min-height:50px;font-size:18px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-top:6px">
+     <p class="err" id="wnameErr">${esc(msg)}</p>
+     <div class="yesno"><button class="yes" data-act="join">Let's go</button></div>
+     <button class="skip" data-act="skipname">Just looking? Skip for now</button>`);
+  setTimeout(() => $('wname') && $('wname').focus(), 50);
+}
+async function joinName() {
+  const u = $('wname').value.trim();
+  if (!/^[A-Za-z0-9_.]{3,20}$/.test(u)) { $('wnameErr').textContent = 'Use 3–20 letters, numbers, dots or underscores.'; return; }
+  const b = $('sheetBody').querySelector('[data-act=join]'); b.disabled = true; b.textContent = 'Saving…';
+  try {
+    const r = await fetch('/api/join', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({username: u})});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return showWelcome(d.error || 'Try another name.');
+    fan = {username: d.username, token: d.token};
+    try { localStorage.setItem('rp-fan', JSON.stringify(fan)); localStorage.setItem('rp-welcomed', '1'); } catch (e) {}
+    track('name'); closeSheet(); loadMe(); toast(`Welcome, ${d.username}! Now pick your XI 🔮`);
+  } catch (e) { $('wnameErr').textContent = 'No connection. Please try again.'; b.disabled = false; b.textContent = "Let's go"; }
+}
 const ok = p => p.status === 'a' || p.status === 'd';   // a = available, d = doubtful (can still be picked)
 // AZMM rating: our own score out of 10, made from the official FPL bonus points system (BPS) of each match.
 const rate = bps => Math.min(10, Math.max(3, 6 + bps / 10));
@@ -443,6 +525,7 @@ function place(name, area, i) {
   state[area][i] = name;
   if (old && old !== name) { if (from) state[from[0]][from[1]] = old; else toast(`${old} went back to the squad`); }
   state.saved = null; save(); render();
+  if (area === 'xi') { track('first'); if (state.xi.every(Boolean)) track('xi'); }
 }
 function askPlace(name, area, i) {
   const p = player(name); if (!p || !ok(p)) return;
@@ -515,6 +598,7 @@ function slotHTML(area, i, s) {
 function render() {
   document.querySelectorAll('[data-form]').forEach(b => b.setAttribute('aria-pressed', !moved() && b.dataset.form === state.form));
   $('customChip').innerHTML = moved() ? `<span class="chip custom">✎ ${shapeName()}</span>` : '';
+  drawQuick();
   $('shape').innerHTML = moved() ? `Your shape: <b>${shapeName()}</b> <button id="resetShape" class="linkbtn"${locked() ? ' disabled' : ''}>Reset shape</button>` : '';
   document.querySelectorAll('[data-pos]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pos === filter));
   const pitch = $('pitch'); pitch.querySelectorAll('.slot').forEach(s => s.remove());
@@ -550,6 +634,7 @@ function showResult() {
     <div class="actions"><button id="story">Share as story</button><button id="copy">Copy as text</button><button id="edit">Edit my picks</button></div>`;
 }
 function lockIn() {
+  track('lock');
   const missing = state.xi.filter(n => !n).length, err = $('err');
   state.sH = $('sH').value; state.sA = $('sA').value; state.scorer = $('scorer').value;
   if (missing) return err.textContent = `Pick ${missing} more player${missing > 1 ? 's' : ''} for the starting XI.`;
@@ -580,7 +665,7 @@ async function sendPicks(username, token) {
       closeSheet(); err.textContent = d.error || 'Could not save. Please try again.'; return;
     }
     if (d.token) { fan = {username: d.username, token: d.token}; try { localStorage.setItem('rp-fan', JSON.stringify(fan)); } catch (e) {} }
-    closeSheet(); state.saved = Date.now(); state.online = true; save(); render(); loadCount(); loadMe();
+    closeSheet(); state.saved = Date.now(); state.online = true; save(); render(); loadCount(); loadMe(); track('saved');
     $('result').scrollIntoView({behavior: 'smooth', block: 'start'});
   } catch (e) {
     closeSheet(); err.textContent = 'No connection. Please try again.';
@@ -682,6 +767,7 @@ async function makeStory(kind) {
   return c;
 }
 async function shareStory(kind, btn) {
+  track('share');
   const old = btn.textContent; btn.textContent = 'Making your story…'; btn.disabled = true;
   try {
     const c = await makeStory(kind);
@@ -705,7 +791,10 @@ async function loadCount() {
 document.addEventListener('click', e => {
   if (justDragged) return;
   const t = e.target.closest('button');
-  if (t && t.id === 'resetShape') { state.custom = {}; save(); return render(); } if (!t) { if (e.target === $('sheetBg')) closeSheet(); return; }
+  if (t && t.id === 'resetShape') { state.custom = {}; save(); return render(); }
+  if (t && t.id === 'lastXI') return useLastXI();
+  if (t && t.dataset.act === 'join') return joinName();
+  if (t && t.dataset.act === 'skipname') { try { localStorage.setItem('rp-welcomed', '1'); } catch (e) {} track('skip'); return closeSheet(); } if (!t) { if (e.target === $('sheetBg')) closeSheet(); return; }
   const act = t.dataset.act;
   if (act === 'close' || act === 'no') return closeSheet();
   if (act === 'uname') { const u = $('uname').value.trim(); if (!/^[A-Za-z0-9_.]{3,20}$/.test(u)) { $('unameErr').textContent = 'Use 3–20 letters, numbers, dots or underscores.'; return; } return sendPicks(u, null); }
@@ -729,7 +818,7 @@ document.addEventListener('click', e => {
   if (t.classList.contains('p')) { if (!t.classList.contains('out')) playerMenu(t.dataset.name); return; }
   if (t.classList.contains('slot')) { const n = state[t.dataset.area][Number(t.dataset.i)]; return n ? playerMenu(n) : slotMenu(t.dataset.area, Number(t.dataset.i)); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheetBg').hidden) closeSheet(); if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'uname') { e.preventDefault(); document.querySelector('[data-act=uname]').click(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheetBg').hidden) closeSheet(); if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'uname') { e.preventDefault(); document.querySelector('[data-act=uname]').click(); } if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'wname') { e.preventDefault(); joinName(); } });
 document.addEventListener('dragstart', e => { const n = e.target.closest('[data-name][draggable=true]'); if (n) e.dataTransfer.setData('text/plain', n.dataset.name); });
 // Drag a shirt on the pitch to fine-tune his spot (the keeper stays put).
 let drag = null, justDragged = false;
@@ -784,6 +873,7 @@ const tick = () => {
   if (locked() !== wasLocked) { wasLocked = locked(); render(); }
 };
 function start(d) {
+  LAST = d.lastMatch || null;
   M = d.match; SQUAD = d.players.map(p => POS_FIX[p.name] ? {...p, pos: POS_FIX[p.name][0], alt: POS_FIX[p.name][1]} : p); KO = Date.parse(M.kickoff); LOCK = KO - 75 * 60 * 1000; KEY = 'rp-' + M.id;
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.xi) state = Object.assign(fresh(), s); } catch (e) {}
   $('matchName').innerHTML = `${esc(M.home)}<i>v</i>${esc(M.away)}`; $('comp').textContent = M.competition || 'Premier League';
@@ -791,6 +881,9 @@ function start(d) {
   $('homeLbl').textContent = M.home; $('awayLbl').textContent = M.away;
   wasLocked = locked(); render(); tick(); setInterval(tick, 1000); loadCount(); loadLeaderboard(); loadMe();
   if (state.saved) $('lockIn').textContent = 'Update my picks';
+  track('open');
+  let welcomed = false; try { welcomed = !!localStorage.getItem('rp-welcomed'); } catch (e) {}
+  if (!fan && !welcomed && !state.saved && !locked()) showWelcome();
 }
 fetch('data.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(start)
   .catch(() => { $('matchName').textContent = 'Could not load the next match. Please refresh in a minute.'; });

@@ -25,12 +25,19 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       const done = await db(`results?match_id=eq.${m.id}&select=first_scorer,scored_at`);
+      // Drop-off funnel for the match fans are picking now (null until supabase-step3.sql has been run)
+      let funnel = null;
+      try {
+        const ev = await db(`events?match_id=eq.${round.match.id}&select=step&limit=100000`);
+        const counts = {}; ev.forEach(e => { counts[e.step] = (counts[e.step] || 0) + 1; });
+        funnel = { match: `${round.match.home} v ${round.match.away}`, counts };
+      } catch (e) { funnel = null; }
       return res.status(200).json({
         match: { id: m.id, home: m.home, away: m.away, homeGoals: m.homeGoals, awayGoals: m.awayGoals, finished: m.finished, kickoff: m.kickoff },
         arsenalGoals, scorers, picks: picks.length,
         starters: m.players.filter(p => p.starts > 0).map(p => p.name),
         subsOn: m.players.filter(p => p.minutes > 0 && !p.starts).map(p => p.name),
-        scored: done[0] || null,
+        scored: done[0] || null, funnel,
       });
     }
 
