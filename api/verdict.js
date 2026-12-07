@@ -1,6 +1,6 @@
 // GET /api/verdict: "The Prophets' Verdict" for the current match.
-// Counts every fan's picks, but only reveals them once picks are locked, so nobody can copy the crowd.
-// The admin (x-admin-password header) can preview it before the lock.
+// Fans only ever get the number of Prophets; the full breakdown (most picked XI, scores, scorers)
+// is for the admin only (x-admin-password header), to use as Instagram content.
 import crypto from 'node:crypto';
 import { db, currentRound } from './_db.js';
 
@@ -22,7 +22,7 @@ export default async function handler(req, res) {
     const picks = await db(`picks?match_id=eq.${m.id}&select=formation,xi,home_goals,away_goals,first_scorer&limit=100000`);
     const total = picks.length;
     const base = { match: { id: m.id, home: m.home, away: m.away, kickoff: m.kickoff, arsenalHome: m.arsenalHome }, locked, total, lock: new Date(round.lock).toISOString() };
-    if (!locked && !admin) return res.status(200).json(base);          // hidden until the lock
+    if (!admin) return res.status(200).json(base);                      // fans: the count only, never the picks
     if (!total) return res.status(200).json({ ...base, ready: false });
 
     // Most picked XI: the most picked formation, filled line by line with the most picked players.
@@ -51,7 +51,7 @@ export default async function handler(req, res) {
       scorers.set(p.first_scorer, (scorers.get(p.first_scorer) || 0) + 1);
     }
     return res.status(200).json({
-      ...base, ready: true, preview: !locked, formation, xi,
+      ...base, ready: true, preview: true, formation, xi,
       formations: top(forms, total, 3), scores: top(scores, total, 3), scorers: top(scorers, total, 3),
       result: { win: pct(win, total), draw: pct(draw, total), loss: pct(loss, total) },
     });

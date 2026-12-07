@@ -714,6 +714,7 @@ let V = null;
 const vPreview = () => { try { return new URLSearchParams(location.search).get('verdict') === 'preview' && sessionStorage.getItem('rp-admin'); } catch (e) { return false; } };
 async function loadVerdict() {
   const pw = vPreview();
+  if (!pw) { V = null; return drawVerdict(); }   // fans don't see the verdict: only the admin preview does
   try { const r = await fetch('/api/verdict', {cache: 'no-store', headers: pw ? {'x-admin-password': pw} : {}}); V = r.ok ? await r.json() : null; } catch (e) { V = null; }
   drawVerdict();
   if (pw && location.hash === '#verdict') setTimeout(() => $('verdict').scrollIntoView({block: 'start'}), 50);
@@ -734,17 +735,13 @@ const scoreText = k => k.replace('-', '–');
 const scorerText = k => k === 'none' ? 'No Arsenal goal' : k;
 function drawVerdict() {
   const sec = $('verdict'), box = $('vBody');
-  if (!V || V.error || !V.match) { sec.hidden = true; return; }
+  if (!V || V.error || !V.match || !V.preview) { sec.hidden = true; return; }
   sec.hidden = false;
-  if (!V.locked && !V.preview) {
-    box.innerHTML = `<div class="vbox"><p style="margin:0">What did everyone call? The most picked XI, score and first scorer are revealed when picks lock at <b>${hhmm(Date.parse(V.lock))}</b>.</p><p class="lbnote">${V.total} Prophet${V.total === 1 ? ' has' : 's have'} called it so far.</p></div>`;
-    return;
-  }
   if (!V.ready) { box.innerHTML = `<div class="vbox"><p style="margin:0">No picks for this match yet.</p></div>`; return; }
   const shirts = verdictRows(V).map(([k, y, list]) => list.map((p, i) => `<div class="vp" style="left:${(i + 1) / (list.length + 1) * 100}%;top:${y}%"><span class="k">${k === 'GK' ? SHIRT('#d9dde2', '#bfc5cc', '#1b1b1b') : SHIRT('#d4111a', '#ffffff', '#ffffff')}</span><b>${esc(p.name)}</b><i>${p.pct}%</i></div>`).join('')).join('');
   const rowsOf = (list, fmt) => list.map(x => `<div class="vrow"><span>${esc(fmt(x.key))}</span><span class="vb"><span style="width:${x.pct}%"></span></span><b>${x.pct}%</b></div>`).join('');
   const R = V.result;
-  box.innerHTML = `${V.preview ? '<div class="vpreview">Admin preview: fans see this when picks lock</div>' : ''}
+  box.innerHTML = `<div class="vpreview">Admin only: fans never see this, only the number of Prophets</div>
     <p class="lbnote">${V.total} Prophet${V.total === 1 ? '' : 's'} called ${esc(V.match.home)} v ${esc(V.match.away)}. Most picked formation: <b>${V.formation.split('').join('-')}</b>.</p>
     <div class="vgrid"><div class="vpitch"><svg class="ln" viewBox="0 0 68 82" preserveAspectRatio="none" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".35"><rect x="2" y="2" width="64" height="78"/><line x1="2" y1="41" x2="66" y2="41"/><circle cx="34" cy="41" r="7"/><rect x="16" y="2" width="36" height="12"/><rect x="16" y="68" width="36" height="12"/></svg>${shirts}</div>
     <div class="vbox vstat" style="margin-top:0">
