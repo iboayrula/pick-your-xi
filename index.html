@@ -482,7 +482,9 @@ function drawQuick() {
 }
 
 // First visit: welcome screen with an optional Prophet name.
+let welcomeOpen = false;   // true while the welcome card is on screen
 function showWelcome(msg = '') {
+  welcomeOpen = true; track('wshown');
   try { localStorage.setItem('rp-welcomed', '1'); } catch (e) {}   // shown once; the name is asked again at Lock in anyway
   openSheet('Welcome to Red Prophet 🔮', 'Pick the XI · Call the score · Climb the table. Free, about a minute.',
     `<label for="wname" style="display:block;margin-top:14px;font-weight:600">Choose your Prophet name</label>
@@ -502,7 +504,7 @@ async function joinName() {
     if (!r.ok) return showWelcome(d.error || 'Try another name.');
     fan = {username: d.username, token: d.token};
     try { localStorage.setItem('rp-fan', JSON.stringify(fan)); localStorage.setItem('rp-welcomed', '1'); } catch (e) {}
-    track('name'); closeSheet(); loadMe(); toast(`Welcome, ${d.username}! Now pick your XI 🔮`);
+    track('name'); welcomeOpen = false; closeSheet(); loadMe(); toast(`Welcome, ${d.username}! Now pick your XI 🔮`);
   } catch (e) { $('wnameErr').textContent = 'No connection. Please try again.'; b.disabled = false; b.textContent = "Let's go"; }
 }
 const ok = p => p.status === 'a' || p.status === 'd';   // a = available, d = doubtful (can still be picked)
@@ -616,7 +618,7 @@ function openSheet(title, text, body) {
   $('sheetTitle').textContent = title; $('sheetText').textContent = text; $('sheetBody').innerHTML = body;
   $('sheetBg').hidden = false; const first = $('sheetBody').querySelector('button'); (first || $('sheetBg').querySelector('.cancel')).focus();
 }
-function closeSheet() { $('sheetBg').hidden = true; pending = null; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+function closeSheet() { if (welcomeOpen) { welcomeOpen = false; track('wclose'); } $('sheetBg').hidden = true; pending = null; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
 
 const SHIRT = (body, sleeve, trim) => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M33 8 L20 12 L4 28 L15 44 L24 37 L24 94 L76 94 L76 37 L85 44 L96 28 L80 12 L67 8 Q50 18 33 8Z" fill="${body}"/><path d="M20 12 L4 28 L15 44 L24 37 L24 22Z M80 12 L96 28 L85 44 L76 37 L76 22Z" fill="${sleeve}"/><path d="M33 8 Q50 18 67 8 L64 7 Q50 15 36 7Z" fill="${trim}"/></svg>`;
 const surname = n => n.replace(/^[A-Z]\.\s?/, '').replace(/ G\.$/, '');
@@ -888,7 +890,7 @@ document.addEventListener('click', e => {
   if (t && t.id === 'resetShape') { state.custom = {}; save(); return render(); }
   if (t && t.id === 'lastXI') return useLastXI();
   if (t && t.dataset.act === 'join') return joinName();
-  if (t && t.dataset.act === 'skipname') { try { localStorage.setItem('rp-welcomed', '1'); } catch (e) {} track('skip'); return closeSheet(); } if (!t) { if (e.target === $('sheetBg')) closeSheet(); return; }
+  if (t && t.dataset.act === 'skipname') { try { localStorage.setItem('rp-welcomed', '1'); } catch (e) {} track('skip'); welcomeOpen = false; return closeSheet(); } if (!t) { if (e.target === $('sheetBg')) closeSheet(); return; }
   const act = t.dataset.act;
   if (act === 'close' || act === 'no') return closeSheet();
   if (act === 'uname') { const u = $('uname').value.replace(/\s+/g, ' ').trim(); if ([...u].length < 2 || [...u].length > 20) { $('unameErr').textContent = 'Use 2–20 characters. Any language is fine.'; return; } return sendPicks(u, null); }

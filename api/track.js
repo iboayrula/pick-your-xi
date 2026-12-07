@@ -3,7 +3,7 @@
 // Each phone counts once per step per match.
 import { db } from './_db.js';
 
-export const STEPS = ['open', 'name', 'skip', 'lastxi', 'first', 'xi', 'lock', 'saved', 'share'];
+export const STEPS = ['open', 'wshown', 'name', 'skip', 'wclose', 'lastxi', 'first', 'xi', 'lock', 'saved', 'share'];
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' });
