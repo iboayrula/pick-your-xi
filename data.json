@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T06:25:41+00:00",
+ "updated": "2026-12-07T16:21:27+00:00",
  "match": {
   "id": 141,
   "home": "Arsenal",
@@ -18,7 +18,7 @@
    "g": 0,
    "a": 0,
    "xg": 0.0,
-   "form": 2.8,
+   "form": 2.0,
    "news": "",
    "minutes": 1239,
    "hist": [
@@ -138,7 +138,7 @@
    "g": 2,
    "a": 0,
    "xg": 2.07,
-   "form": 4.4,
+   "form": 3.5,
    "news": "",
    "minutes": 1260,
    "hist": [
@@ -178,7 +178,7 @@
    "g": 1,
    "a": 0,
    "xg": 0.64,
-   "form": 2.6,
+   "form": 1.2,
    "news": "",
    "minutes": 1001,
    "hist": [
@@ -218,7 +218,7 @@
    "g": 1,
    "a": 2,
    "xg": 1.26,
-   "form": 1.8,
+   "form": 0.8,
    "news": "",
    "minutes": 962,
    "hist": [
@@ -258,7 +258,7 @@
    "g": 1,
    "a": 0,
    "xg": 0.67,
-   "form": 3.2,
+   "form": 2.5,
    "news": "",
    "minutes": 634,
    "hist": [
@@ -298,7 +298,7 @@
    "g": 0,
    "a": 3,
    "xg": 0.18,
-   "form": 1.6,
+   "form": 2.0,
    "news": "",
    "minutes": 592,
    "hist": [
@@ -418,7 +418,7 @@
    "g": 0,
    "a": 0,
    "xg": 0.26,
-   "form": 0.6,
+   "form": 0.8,
    "news": "",
    "minutes": 90,
    "hist": [
@@ -458,7 +458,7 @@
    "g": 3,
    "a": 1,
    "xg": 2.65,
-   "form": 4.2,
+   "form": 2.5,
    "news": "",
    "minutes": 1121,
    "hist": [
@@ -538,7 +538,7 @@
    "g": 2,
    "a": 1,
    "xg": 1.52,
-   "form": 4.6,
+   "form": 3.8,
    "news": "",
    "minutes": 744,
    "hist": [
@@ -578,7 +578,7 @@
    "g": 2,
    "a": 0,
    "xg": 1.15,
-   "form": 2.4,
+   "form": 2.2,
    "news": "",
    "minutes": 685,
    "hist": [
@@ -618,7 +618,7 @@
    "g": 0,
    "a": 2,
    "xg": 0.44,
-   "form": 1.2,
+   "form": 0.8,
    "news": "",
    "minutes": 601,
    "hist": [
@@ -698,7 +698,7 @@
    "g": 2,
    "a": 1,
    "xg": 1.64,
-   "form": 5.0,
+   "form": 6.0,
    "news": "",
    "minutes": 511,
    "hist": [
@@ -738,7 +738,7 @@
    "g": 0,
    "a": 0,
    "xg": 0.22,
-   "form": 0.8,
+   "form": 1.0,
    "news": "",
    "minutes": 500,
    "hist": [
@@ -778,7 +778,7 @@
    "g": 0,
    "a": 1,
    "xg": 1.5,
-   "form": 1.8,
+   "form": 2.0,
    "news": "",
    "minutes": 366,
    "hist": [
@@ -818,7 +818,7 @@
    "g": 0,
    "a": 0,
    "xg": 0.21,
-   "form": 0.2,
+   "form": 0.0,
    "news": "Hamstring injury - Expected back 13 Dec",
    "minutes": 100,
    "hist": [
@@ -858,7 +858,7 @@
    "g": 0,
    "a": 0,
    "xg": 0.0,
-   "form": 0.4,
+   "form": 0.5,
    "news": "",
    "minutes": 49,
    "hist": [
@@ -898,7 +898,7 @@
    "g": 4,
    "a": 1,
    "xg": 3.45,
-   "form": 3.6,
+   "form": 4.0,
    "news": "",
    "minutes": 976,
    "hist": [
@@ -980,7 +980,7 @@
   "awayGoals": 1,
   "arsenalHome": false,
   "kickoff": "2026-12-06T16:30:00Z",
-  "finished": false,
+  "finished": true,
   "players": [
    {
     "name": "Raya",
