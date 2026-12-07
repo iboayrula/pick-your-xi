@@ -93,6 +93,14 @@ button{cursor:pointer}
 .slot.full{border-style:solid;border-color:#fff;background:#fff;color:#111}
 .slot.full b{font-family:"Barlow Condensed",sans-serif;font-size:clamp(13px,3.6vw,17px);display:block;overflow-wrap:normal;word-break:keep-all;white-space:nowrap}
 .slot small{font-size:11px;opacity:.75}
+.slot.full.shirt{background:none;border:0;padding:0;width:clamp(60px,15%,84px);min-height:0;color:#fff}
+.shirt .kit{position:relative;display:block;width:100%;aspect-ratio:1/1}
+.shirt .kit svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.shirt .nm{position:absolute;left:0;right:0;top:27%;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(8px,2.2vw,11px);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:clip;padding:0 22%}
+.shirt .no{position:absolute;left:0;right:0;top:36%;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(15px,4.4vw,22px);line-height:1;letter-spacing:.02em}
+.shirt .tag{display:inline-block;margin-top:-2px;max-width:120%;padding:2px 7px;border-radius:6px;background:#fff;color:#111;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(12px,3.4vw,15px);white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.shirt.gk .no{color:#1b1b1b}
+.shirt .no.s{font-size:clamp(12px,3.4vw,17px);top:39%}
 .slot.target{transform:translate(-50%,-50%) scale(1.06);border-color:#ffd54a}
 .hint{min-height:22px;font-size:14px;color:var(--soft);margin-top:10px}
 </style>
@@ -376,12 +384,12 @@ const tier = r => { if (r === null) return ''; const x = Math.round(r * 10) / 10
 const star = (r, cls = '') => r === null ? '<span class="rate none">–</span>' : `<span class="rate ${tier(r)} ${cls}">★ ${r.toFixed(1)}</span>`;
 const LINE = {GK:'goalkeeper', DEF:'defender', MID:'midfielder', FWD:'forward'};
 const GROUP = {GK:'Goalkeeper', DEF:'Defence', MID:'Midfield', FWD:'Attack'};
-const BACK4 = [['GK','GK','Goalkeeper',50,90],['DEF','LB','Left back',14,70],['DEF','LCB','Left centre-back',37,75],['DEF','RCB','Right centre-back',63,75],['DEF','RB','Right back',86,70]];
+const BACK4 = [['GK','GK','Goalkeeper',50,91],['DEF','LB','Left back',14,67],['DEF','LCB','Left centre-back',37,71],['DEF','RCB','Right centre-back',63,71],['DEF','RB','Right back',86,67]];
 const FRONT3 = [['FWD','LW','Left wing',18,24],['FWD','ST','Striker',50,18],['FWD','RW','Right wing',82,24]];
 const FORMS = {
  '433': [...BACK4, ['MID','LCM','Left midfield',24,50],['MID','CM','Central midfield',50,55],['MID','RCM','Right midfield',76,50], ...FRONT3],
  '4231':[...BACK4, ['MID','LDM','Left defensive mid',35,57],['MID','RDM','Right defensive mid',65,57],['MID','LAM','Left attacking mid',16,37],['MID','CAM','Central attacking mid',50,39],['MID','RAM','Right attacking mid',84,37],['FWD','ST','Striker',50,17]],
- '343': [['GK','GK','Goalkeeper',50,90],['DEF','LCB','Left centre-back',24,73],['DEF','CB','Centre-back',50,76],['DEF','RCB','Right centre-back',76,73],['MID','LWB','Left wing-back',11,50],['MID','LCM','Left central mid',37,54],['MID','RCM','Right central mid',63,54],['MID','RWB','Right wing-back',89,50], ...FRONT3]
+ '343': [['GK','GK','Goalkeeper',50,91],['DEF','LCB','Left centre-back',24,70],['DEF','CB','Centre-back',50,72],['DEF','RCB','Right centre-back',76,70],['MID','LWB','Left wing-back',11,50],['MID','LCM','Left central mid',37,54],['MID','RCM','Right central mid',63,54],['MID','RWB','Right wing-back',89,50], ...FRONT3]
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -462,7 +470,13 @@ function openSheet(title, text, body) {
 }
 function closeSheet() { $('sheetBg').hidden = true; pending = null; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
 
+const SHIRT = (body, sleeve, trim) => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M33 8 L20 12 L4 28 L15 44 L24 37 L24 94 L76 94 L76 37 L85 44 L96 28 L80 12 L67 8 Q50 18 33 8Z" fill="${body}"/><path d="M20 12 L4 28 L15 44 L24 37 L24 22Z M80 12 L96 28 L85 44 L76 37 L76 22Z" fill="${sleeve}"/><path d="M33 8 Q50 18 67 8 L64 7 Q50 15 36 7Z" fill="${trim}"/></svg>`;
+const surname = n => n.replace(/^[A-Z]\.\s?/, '').replace(/ G\.$/, '');
 function slotHTML(area, i, s) {
+  if (area === 'xi' && state[area][i]) {
+    const n = state.xi[i], gk = s && s[0] === 'GK', off = player(n).pos !== s[0] ? ' · out of position' : '';
+    return `<button class="slot full shirt${gk ? ' gk' : ''}" data-area="xi" data-i="${i}" draggable="true" data-name="${esc(n)}" style="left:${s[3]}%;top:${s[4]}%" aria-label="${esc(n)}, ${s[2]}${off}"><span class="kit">${gk ? SHIRT('#d9dde2', '#bfc5cc', '#1b1b1b') : SHIRT('#d4111a', '#ffffff', '#ffffff')}<span class="no${s[1].length > 2 ? ' s' : ''}">${s[1]}</span></span><span class="tag">${esc(n)}</span></button>`;
+  }
   const n = state[area][i], code = s ? s[1] : 'SUB', label = s ? s[2] : 'Substitute';
   const pos = s ? `style="left:${s[3]}%;top:${s[4]}%"` : '';
   const off = n && s && player(n).pos !== s[0] ? ' · out of position' : '';
