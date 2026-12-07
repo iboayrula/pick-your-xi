@@ -451,15 +451,15 @@ function showWelcome(msg = '') {
   try { localStorage.setItem('rp-welcomed', '1'); } catch (e) {}   // shown once; the name is asked again at Lock in anyway
   openSheet('Welcome to Red Prophet 🔮', 'Pick the XI · Call the score · Climb the table. Free, about a minute.',
     `<label for="wname" style="display:block;margin-top:14px;font-weight:600">Choose your Prophet name</label>
-     <input id="wname" maxlength="20" autocomplete="nickname" placeholder="e.g. gooner_nickname" style="width:100%;min-height:50px;font-size:18px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-top:6px">
+     <input id="wname" maxlength="40" autocomplete="nickname" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="e.g. gooner_nickname" style="width:100%;min-height:50px;font-size:18px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-top:6px">
      <p class="err" id="wnameErr">${esc(msg)}</p>
      <div class="yesno"><button class="yes" data-act="join">Let's go</button></div>
      <button class="skip" data-act="skipname">Just looking? Skip for now</button>`);
   setTimeout(() => $('wname') && $('wname').focus(), 50);
 }
 async function joinName() {
-  const u = $('wname').value.trim();
-  if (!/^[A-Za-z0-9_.]{3,20}$/.test(u)) { $('wnameErr').textContent = 'Use 3–20 letters, numbers, dots or underscores.'; return; }
+  const u = $('wname').value.replace(/\s+/g, ' ').trim();
+  if ([...u].length < 2 || [...u].length > 20) { $('wnameErr').textContent = 'Use 2–20 characters. Any language is fine.'; return; }
   const b = $('sheetBody').querySelector('[data-act=join]'); b.disabled = true; b.textContent = 'Saving…';
   try {
     const r = await fetch('/api/join', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({username: u})});
@@ -646,8 +646,8 @@ function lockIn() {
   sendPicks(fan.username, fan.token);
 }
 function askUsername(msg = '') {
-  openSheet('Choose your Prophet name', 'Shown on the leaderboard. 3–20 letters, numbers, dots or underscores.',
-    `<input id="uname" maxlength="20" autocomplete="nickname" placeholder="e.g. gooner_nickname" style="width:100%;min-height:50px;font-size:18px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-top:14px">
+  openSheet('Choose your Prophet name', 'Shown on the leaderboard. 2–20 characters, any language.',
+    `<input id="uname" maxlength="40" autocomplete="nickname" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="e.g. gooner_nickname" style="width:100%;min-height:50px;font-size:18px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-top:14px">
      <p class="err" id="unameErr">${esc(msg)}</p>
      <div class="yesno"><button class="yes" data-act="uname">Save my picks</button></div>`);
   setTimeout(() => $('uname').focus(), 50);
@@ -800,7 +800,7 @@ document.addEventListener('click', e => {
   if (t && t.dataset.act === 'skipname') { try { localStorage.setItem('rp-welcomed', '1'); } catch (e) {} track('skip'); return closeSheet(); } if (!t) { if (e.target === $('sheetBg')) closeSheet(); return; }
   const act = t.dataset.act;
   if (act === 'close' || act === 'no') return closeSheet();
-  if (act === 'uname') { const u = $('uname').value.trim(); if (!/^[A-Za-z0-9_.]{3,20}$/.test(u)) { $('unameErr').textContent = 'Use 3–20 letters, numbers, dots or underscores.'; return; } return sendPicks(u, null); }
+  if (act === 'uname') { const u = $('uname').value.replace(/\s+/g, ' ').trim(); if ([...u].length < 2 || [...u].length > 20) { $('unameErr').textContent = 'Use 2–20 characters. Any language is fine.'; return; } return sendPicks(u, null); }
   if (act === 'yes' && pending) { const [n, a, i] = pending; closeSheet(); return place(n, a, Number(i)); }
   if (act === 'put') return askPlace(t.dataset.name, t.dataset.area, Number(t.dataset.i));
   if (act === 'remove') { const w = where(t.dataset.name); if (w) state[w[0]][w[1]] = null; state.saved = null; save(); closeSheet(); return render(); }

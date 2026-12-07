@@ -1,13 +1,13 @@
 // GET /api/me?username=ibo_89: one fan's latest points (with breakdown), season total and rank.
 // Points are public on the leaderboard anyway, so no secret code is needed to read them.
-import { db } from './_db.js';
+import { db, eqText } from './_db.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const username = String(req.query.username || '');
-  if (!/^[A-Za-z0-9_.]{3,20}$/.test(username)) return res.status(400).json({ error: 'Unknown username' });
+  if (!username || [...username].length > 40) return res.status(400).json({ error: 'Unknown username' });
   try {
-    const [f] = await db(`fans?username=eq.${encodeURIComponent(username)}&select=id,username`);
+    const [f] = await db(`fans?username=${eqText(username)}&select=id,username`);
     if (!f) return res.status(404).json({ error: 'Unknown username' });
     const [mine, results, all] = await Promise.all([
       db(`scores?fan_id=eq.${f.id}&select=match_id,points,breakdown`),

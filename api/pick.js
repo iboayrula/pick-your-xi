@@ -1,7 +1,7 @@
 // POST /api/pick: saves a fan's picks for the current match.
 // First time: creates the username and returns a secret token for that phone.
 // Later: the same phone sends its token, so only it can change that username's picks.
-import { db, currentRound, hash, newToken } from './_db.js';
+import { db, currentRound, hash, newToken, cleanName, eqText } from './_db.js';
 
 const FORMATIONS = ['433', '4231', '343'];
 
@@ -28,25 +28,26 @@ export default async function handler(req, res) {
     if (b.firstScorer !== 'none' && !names.has(b.firstScorer)) return res.status(400).json({ error: 'Choose a first goalscorer.' });
 
     // 3. Who is this fan?
-    const username = String(b.username || '').trim();
+    let username = String(b.username || '').trim();
     let fanId, token = null;
     if (b.token) {
-      const found = await db(`fans?username=eq.${encodeURIComponent(username)}&select=id,token_hash`);
+      const found = await db(`fans?username=${eqText(username)}&select=id,token_hash`);
       if (!found.length) return res.status(410).json({ error: 'Your Prophet name was removed. Choose a new one.', reset: true });
       if (found[0].token_hash !== hash(String(b.token))) {
         return res.status(401).json({ error: 'This username belongs to another phone.' });
       }
       fanId = found[0].id;
     } else {
-      if (!/^[A-Za-z0-9_.]{3,20}$/.test(username)) {
-        return res.status(400).json({ error: 'Usernames are 3–20 letters, numbers, dots or underscores.' });
-      }
+      const c = cleanName(username);
+      if (c.error) return res.status(400).json({ error: c.error });
+      username = c.name;
       token = newToken();
       try {
         const created = await db('fans?select=id', { method: 'POST', body: { username, token_hash: hash(token) }, prefer: 'return=representation' });
         fanId = created[0].id;
       } catch (e) {
-        if (e.code === '23505') return res.status(409).json({ error: 'That username is taken. Try another one.' });
+        if (e.code === '23505') return res.status(409).json({ error: 'That name is taken. Try another one.' });
+        if (e.code === '23514') return res.status(400).json({ error: 'That name isn’t allowed yet. Try one with only letters and numbers.' });
         throw e;
       }
     }

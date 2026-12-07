@@ -33,3 +33,18 @@ export async function currentRound(req) {
 
 export const hash = token => crypto.createHash('sha256').update(token).digest('hex');
 export const newToken = () => crypto.randomBytes(24).toString('hex');
+
+// Prophet names: any language, 2–20 characters, spaces allowed. Not case-sensitive for uniqueness
+// (the database has a unique index on lower(username)). Returns {name} or {error}.
+const RESERVED = /admin|azmm|arsenalizmm|redprophet|moderator|official/i;
+export function cleanName(raw) {
+  const name = String(raw || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  const len = [...name].length;
+  if (len < 2 || len > 20) return { error: 'Use 2–20 characters.' };
+  if (/\p{C}/u.test(name) || /[<>]/.test(name)) return { error: 'That name has characters we can’t show. Try another one.' };
+  if (RESERVED.test(name.replace(/[\s_.\-]/g, ''))) return { error: 'That name is reserved. Try another one.' };
+  return { name };
+}
+
+// Safe "equals" filter for any text (quotes it for the database's REST API).
+export const eqText = v => 'eq.' + encodeURIComponent('"' + String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"');
