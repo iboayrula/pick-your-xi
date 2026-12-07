@@ -375,6 +375,9 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px}
 {
 // All match and squad data comes from data.json, which a GitHub Action refreshes automatically.
 let M = {}, KO = 0, LOCK = 0, KEY = 'rp', SQUAD = [];
+// FPL lists wingers as midfielders. These players are shown as forwards and can also play midfield without a warning.
+const POS_FIX = {'Saka': ['FWD', 'MID'], 'Madueke': ['FWD', 'MID'], 'Eze': ['FWD', 'MID'], 'Tzolis': ['FWD', 'MID'], 'Dowman': ['FWD', 'MID']};
+const fits = (p, line) => p.pos === line || p.alt === line;
 const ok = p => p.status === 'a' || p.status === 'd';   // a = available, d = doubtful (can still be picked)
 // AZMM rating: our own score out of 10, made from the official FPL bonus points system (BPS) of each match.
 const rate = bps => Math.min(10, Math.max(3, 6 + bps / 10));
@@ -423,7 +426,7 @@ function askPlace(name, area, i) {
     const goes = from ? `${old} will move to ${spotName(from[0], from[1]).toLowerCase()}` : `${old} will go back to the squad`;
     msgs.push(`You already picked ${old} at ${spot}. Replace him with ${name}? ${goes}.`);
   }
-  if (s && s[0] !== p.pos) msgs.push(`${name} is a ${LINE[p.pos]}, so he'd be playing out of position at ${spot}.`);
+  if (s && !fits(p, s[0])) msgs.push(`${name} is a ${LINE[p.pos]}, so he'd be playing out of position at ${spot}.`);
   if (msgs.length) {
     pending = [name, area, i];
     return openSheet(old && old !== name ? `Replace ${old}?` : 'Are you sure?', msgs.join(' '),
@@ -438,8 +441,8 @@ function opt(name, area, i) {
 }
 function playerMenu(name) {
   const p = player(name), f = slots();
-  const mine = f.map((s, i) => s[0] === p.pos ? opt(name, 'xi', i) : '').join('');
-  const others = ['GK','DEF','MID','FWD'].filter(g => g !== p.pos).map(g => {
+  const mine = f.map((s, i) => fits(p, s[0]) ? opt(name, 'xi', i) : '').join('');
+  const others = ['GK','DEF','MID','FWD'].filter(g => !fits(p, g)).map(g => {
     const list = f.map((s, i) => s[0] === g ? opt(name, 'xi', i) : '').join('');
     return list ? `<div class="grp">${GROUP[g]}</div>${list}` : '';
   }).join('');
@@ -452,13 +455,13 @@ function playerMenu(name) {
     return `<div class="game"><span class="opp">${away ? '@ ' + x.opp.slice(1) : 'v ' + x.opp}</span><span class="res">${res} ${us}–${them}</span><span class="det">${x.min ? x.min + "'" + (bits ? ' · ' + bits : '') : 'Did not play'}</span>${star(x.r, 'big')}</div>`;
   }).join('');
   openSheet(`Where does ${name} play?`, `${GROUP[p.pos]} · season: G ${p.g} · A ${p.a} · xG ${p.xg.toFixed(2)}`,
-    `<div class="grp">Last 3 matches · AZMM rating</div><div class="games">${recent}</div><div class="grp">Best fit: ${GROUP[p.pos].toLowerCase()}</div>${mine}${bench}<details><summary>Other positions</summary>${others}</details>${remove}`);
+    `<div class="grp">Last 3 matches · AZMM rating</div><div class="games">${recent}</div><div class="grp">Best fit: ${GROUP[p.pos].toLowerCase()}${p.alt ? ' & ' + GROUP[p.alt].toLowerCase() : ''}</div>${mine}${bench}<details><summary>Other positions</summary>${others}</details>${remove}`);
 }
 function slotMenu(area, i) {
   const s = area === 'xi' ? slots()[i] : null, free = SQUAD.filter(p => ok(p) && !where(p.name));
   const row = p => `<button class="opt" data-act="put" data-name="${esc(p.name)}" data-area="${area}" data-i="${i}"><span>${esc(p.name)}</span><small>${p.pos} · form ${p.form.toFixed(1)}</small></button>`;
   if (!s) return openSheet('Add a substitute', 'Any available player can sit on the bench.', free.map(row).join('') || '<p class="note">Everyone is already picked.</p>');
-  const fit = free.filter(p => p.pos === s[0]), rest = free.filter(p => p.pos !== s[0]);
+  const fit = free.filter(p => fits(p, s[0])), rest = free.filter(p => !fits(p, s[0]));
   openSheet(`Choose your ${s[2].toLowerCase()}`, `Players who usually play in ${GROUP[s[0]].toLowerCase()}:`,
     (fit.map(row).join('') || '<p class="note">No unpicked players in this line.</p>') + (rest.length ? `<details><summary>Show other players</summary>${rest.map(row).join('')}</details>` : ''));
 }
@@ -474,12 +477,12 @@ const SHIRT = (body, sleeve, trim) => `<svg viewBox="0 0 100 100" aria-hidden="t
 const surname = n => n.replace(/^[A-Z]\.\s?/, '').replace(/ G\.$/, '');
 function slotHTML(area, i, s) {
   if (area === 'xi' && state[area][i]) {
-    const n = state.xi[i], gk = s && s[0] === 'GK', off = player(n).pos !== s[0] ? ' · out of position' : '';
+    const n = state.xi[i], gk = s && s[0] === 'GK', off = !fits(player(n), s[0]) ? ' · out of position' : '';
     return `<button class="slot full shirt${gk ? ' gk' : ''}" data-area="xi" data-i="${i}" draggable="true" data-name="${esc(n)}" style="left:${s[3]}%;top:${s[4]}%" aria-label="${esc(n)}, ${s[2]}${off}"><span class="kit">${gk ? SHIRT('#d9dde2', '#bfc5cc', '#1b1b1b') : SHIRT('#d4111a', '#ffffff', '#ffffff')}<span class="no${s[1].length > 2 ? ' s' : ''}">${s[1]}</span></span><span class="tag">${esc(n)}</span></button>`;
   }
   const n = state[area][i], code = s ? s[1] : 'SUB', label = s ? s[2] : 'Substitute';
   const pos = s ? `style="left:${s[3]}%;top:${s[4]}%"` : '';
-  const off = n && s && player(n).pos !== s[0] ? ' · out of position' : '';
+  const off = n && s && !fits(player(n), s[0]) ? ' · out of position' : '';
   return `<button class="slot ${n ? 'full' : ''}" data-area="${area}" data-i="${i}" ${n ? `draggable="true" data-name="${esc(n)}"` : ''} ${pos} aria-label="${n ? esc(n) + ', ' + label + off : 'Empty spot: ' + label}">${n ? `<span><b>${esc(n)}</b><small>${code}</small></span>` : `<span>+ ${code}</span>`}</button>`;
 }
 function render() {
@@ -489,11 +492,11 @@ function render() {
   pitch.insertAdjacentHTML('beforeend', slots().map((s, i) => slotHTML('xi', i, s)).join(''));
   $('bench').innerHTML = state.bench.map((_, i) => slotHTML('bench', i, null)).join('');
   $('benchCount').textContent = `${state.bench.filter(Boolean).length} of 9`;
-  $('squad').innerHTML = SQUAD.filter(p => filter === 'ALL' || p.pos === filter).map(p => {
+  $('squad').innerHTML = SQUAD.filter(p => filter === 'ALL' || fits(p, filter)).map(p => {
     const w = where(p.name), out = !ok(p);
     const tag = w ? (w[0] === 'xi' ? slots()[w[1]][1] : 'Bench') : '';
     return `<button class="p ${out ? 'out' : ''} ${w ? 'used' : ''}" data-name="${esc(p.name)}" ${out ? 'aria-disabled="true"' : 'draggable="true"'}>
-      <span class="row"><span>${p.pos}</span><span class="tag">${out ? esc(p.news) : tag || (p.news ? '⚠ ' + esc(p.news) : '')}</span></span><span class="nm"><b>${esc(p.name)}</b>${star(avgRate(p.name))}</span>
+      <span class="row"><span>${p.alt ? p.pos + ' · ' + p.alt : p.pos}</span><span class="tag">${out ? esc(p.news) : tag || (p.news ? '⚠ ' + esc(p.news) : '')}</span></span><span class="nm"><b>${esc(p.name)}</b>${star(avgRate(p.name))}</span>
       <span class="stats">G ${p.g} · A ${p.a} · xG ${p.xg.toFixed(2)} · form ${p.form.toFixed(1)}</span></button>`;
   }).join('');
   const opts = SQUAD.filter(p => ok(p) && p.pos !== 'GK');
@@ -717,7 +720,7 @@ const tick = () => {
   if (locked() !== wasLocked) { wasLocked = locked(); render(); }
 };
 function start(d) {
-  M = d.match; SQUAD = d.players; KO = Date.parse(M.kickoff); LOCK = KO - 75 * 60 * 1000; KEY = 'rp-' + M.id;
+  M = d.match; SQUAD = d.players.map(p => POS_FIX[p.name] ? {...p, pos: POS_FIX[p.name][0], alt: POS_FIX[p.name][1]} : p); KO = Date.parse(M.kickoff); LOCK = KO - 75 * 60 * 1000; KEY = 'rp-' + M.id;
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.xi) state = Object.assign(fresh(), s); } catch (e) {}
   $('matchName').innerHTML = `${esc(M.home)}<i>v</i>${esc(M.away)}`; $('comp').textContent = M.competition || 'Premier League';
   $('ko').textContent = when(KO); $('updated').textContent = when(d.updated);
