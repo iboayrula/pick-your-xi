@@ -285,9 +285,33 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px}
 .me .chips b{color:var(--red);margin-left:4px}
 .me .season{font-size:15px;color:var(--soft);margin-top:8px}
 .me .season b{color:var(--ink)}
+.verdict{padding-top:28px;padding-bottom:8px}
+.verdict h2{font-size:34px}
+.vbox{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px 18px;margin-top:12px}
+.vgrid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+@media (max-width:760px){.vgrid{grid-template-columns:minmax(0,1fr)}}
+.vpitch{position:relative;aspect-ratio:68/82;border-radius:14px;overflow:hidden;isolation:isolate;background:repeating-linear-gradient(180deg,var(--pitch) 0 10%,var(--pitch2) 10% 20%)}
+.vpitch svg.ln{position:absolute;inset:0;width:100%;height:100%}
+.vp{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;width:84px}
+.vp .k{width:44px;height:44px}.vp .k svg{width:100%;height:100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.vp b{background:#fff;color:#111;border-radius:6px;padding:1px 6px;font:700 13px/1.3 "Barlow Condensed",sans-serif;white-space:nowrap;margin-top:-2px}
+.vp i{font-style:normal;font:700 12px/1.2 Inter,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);margin-top:2px}
+.vstat h3{font-size:15px;color:var(--soft);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin:14px 0 6px}
+.vstat h3:first-child{margin-top:0}
+.vrow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.vrow .vb{display:block;height:12px;border-radius:6px;background:var(--line);overflow:hidden}.vrow .vb span{display:block;height:100%;background:var(--red);border-radius:6px}
+.vrow b{text-align:right;font-variant-numeric:tabular-nums}
+.vsplit{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0 4px}
+.vsplit span:nth-child(1){background:var(--red)}.vsplit span:nth-child(2){background:#9aa39e}.vsplit span:nth-child(3){background:#3b3f3d}
+.vkey{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--soft)}.vkey b{color:var(--ink)}
+.vpreview{display:inline-block;background:#fff3cd;color:#7a5b00;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;margin-top:8px}
 .sharebtn{margin-top:12px;background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
 
 </style>
+<section class="wrap verdict" id="verdict" aria-labelledby="vHead" hidden>
+  <h2 id="vHead">🔮 The Prophets' Verdict</h2>
+  <div id="vBody"></div>
+</section>
 <section class="wrap lb" id="leaderboard" aria-labelledby="lbHead">
   <h2 id="lbHead">Leaderboard</h2>
   <div id="meBox"></div>
@@ -677,11 +701,57 @@ async function sendPicks(username, token) {
       closeSheet(); err.textContent = d.error || 'Could not save. Please try again.'; return;
     }
     if (d.token) { fan = {username: d.username, token: d.token}; try { localStorage.setItem('rp-fan', JSON.stringify(fan)); } catch (e) {} }
-    closeSheet(); state.saved = Date.now(); state.online = true; save(); render(); loadCount(); loadMe(); track('saved');
+    closeSheet(); state.saved = Date.now(); state.online = true; save(); render(); loadCount(); loadMe(); loadVerdict(); track('saved');
     $('result').scrollIntoView({behavior: 'smooth', block: 'start'});
   } catch (e) {
     closeSheet(); err.textContent = 'No connection. Please try again.';
   } finally { btn.disabled = locked(); btn.textContent = state.saved ? 'Update my picks' : 'Lock in my XI'; }
+}
+// ---------- The Prophets' Verdict (what everyone picked; revealed when picks lock) ----------
+let V = null;
+const vPreview = () => { try { return new URLSearchParams(location.search).get('verdict') === 'preview' && sessionStorage.getItem('rp-admin'); } catch (e) { return false; } };
+async function loadVerdict() {
+  const pw = vPreview();
+  try { const r = await fetch('/api/verdict', {cache: 'no-store', headers: pw ? {'x-admin-password': pw} : {}}); V = r.ok ? await r.json() : null; } catch (e) { V = null; }
+  drawVerdict();
+  if (pw && location.hash === '#verdict') setTimeout(() => $('verdict').scrollIntoView({block: 'start'}), 50);
+}
+const SIDE = {'Calafiori': -1, 'Lewis-Skelly': -1, 'Hincapie': -1, 'Gabriel': -.5, 'Rice': -.5, 'Merino': -.5, 'Eze': -1, 'Tzolis': -1,
+  'J.Timber': 1, 'White': 1, 'Saliba': .5, 'Konsa': .5, 'Mosquera': .5, 'Ødegaard': .5, 'Saka': 1, 'Madueke': 1, 'Dowman': 1};
+const DEEP = new Set(['Rice', 'Zubimendi', 'Merino', 'Bruno G.', 'Lewis-Skelly']);
+// Rows of the verdict XI, top to bottom, each sorted left to right.
+function verdictRows(v) {
+  const bySide = list => [...list].sort((a, b) => (SIDE[a.name] || 0) - (SIDE[b.name] || 0));
+  const rows = [['FWD', 18, v.xi.FWD]];
+  if (v.xi.MID.length >= 5) { const deep = v.xi.MID.filter(p => DEEP.has(p.name)).slice(0, 2); const rest = v.xi.MID.filter(p => !deep.includes(p)); rows.push(['AM', 38, rest], ['DM', 58, deep]); }
+  else rows.push(['MID', 49, v.xi.MID]);
+  rows.push(['DEF', 70, v.xi.DEF], ['GK', 89, v.xi.GK]);
+  return rows.map(([k, y, list]) => [k, y, bySide(list)]);
+}
+const scoreText = k => k.replace('-', '–');
+const scorerText = k => k === 'none' ? 'No Arsenal goal' : k;
+function drawVerdict() {
+  const sec = $('verdict'), box = $('vBody');
+  if (!V || V.error || !V.match) { sec.hidden = true; return; }
+  sec.hidden = false;
+  if (!V.locked && !V.preview) {
+    box.innerHTML = `<div class="vbox"><p style="margin:0">What did everyone call? The most picked XI, score and first scorer are revealed when picks lock at <b>${hhmm(Date.parse(V.lock))}</b>.</p><p class="lbnote">${V.total} Prophet${V.total === 1 ? ' has' : 's have'} called it so far.</p></div>`;
+    return;
+  }
+  if (!V.ready) { box.innerHTML = `<div class="vbox"><p style="margin:0">No picks for this match yet.</p></div>`; return; }
+  const shirts = verdictRows(V).map(([k, y, list]) => list.map((p, i) => `<div class="vp" style="left:${(i + 1) / (list.length + 1) * 100}%;top:${y}%"><span class="k">${k === 'GK' ? SHIRT('#d9dde2', '#bfc5cc', '#1b1b1b') : SHIRT('#d4111a', '#ffffff', '#ffffff')}</span><b>${esc(p.name)}</b><i>${p.pct}%</i></div>`).join('')).join('');
+  const rowsOf = (list, fmt) => list.map(x => `<div class="vrow"><span>${esc(fmt(x.key))}</span><span class="vb"><span style="width:${x.pct}%"></span></span><b>${x.pct}%</b></div>`).join('');
+  const R = V.result;
+  box.innerHTML = `${V.preview ? '<div class="vpreview">Admin preview: fans see this when picks lock</div>' : ''}
+    <p class="lbnote">${V.total} Prophet${V.total === 1 ? '' : 's'} called ${esc(V.match.home)} v ${esc(V.match.away)}. Most picked formation: <b>${V.formation.split('').join('-')}</b>.</p>
+    <div class="vgrid"><div class="vpitch"><svg class="ln" viewBox="0 0 68 82" preserveAspectRatio="none" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".35"><rect x="2" y="2" width="64" height="78"/><line x1="2" y1="41" x2="66" y2="41"/><circle cx="34" cy="41" r="7"/><rect x="16" y="2" width="36" height="12"/><rect x="16" y="68" width="36" height="12"/></svg>${shirts}</div>
+    <div class="vbox vstat" style="margin-top:0">
+      <h3>Most called scores <span style="text-transform:none;letter-spacing:0">(${esc(V.match.home)} first)</span></h3>${rowsOf(V.scores, scoreText)}
+      <h3>Arsenal result</h3><div class="vsplit"><span style="width:${R.win}%"></span><span style="width:${R.draw}%"></span><span style="width:${R.loss}%"></span></div>
+      <div class="vkey"><span>Win <b>${R.win}%</b></span><span>Draw <b>${R.draw}%</b></span><span>Loss <b>${R.loss}%</b></span></div>
+      <h3>First Arsenal scorer</h3>${rowsOf(V.scorers, scorerText)}
+      <button class="sharebtn" data-share="verdict">Share the verdict as a story</button>
+    </div></div>`;
 }
 let LB = null, lbTab = 'last';
 async function loadLeaderboard() {
@@ -757,8 +827,18 @@ async function makeStory(kind) {
   const COND = '"Barlow Condensed", Impact, sans-serif', SANS = 'Inter, system-ui, sans-serif';
   ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
   ctx.font = `700 120px ${COND}`; ctx.fillText('RED PROPHET', 540, 545);
-  ctx.font = `600 34px ${SANS}`; ctx.globalAlpha = .9; ctx.fillText(`${kind === 'points' ? 'MY POINTS' : 'MY CALL'}${fan ? ' · ' + fan.username.toUpperCase() : ''}`, 540, 610); ctx.globalAlpha = 1;
-  if (kind === 'points' && ME && ME.last) {
+  ctx.font = `600 34px ${SANS}`; ctx.globalAlpha = .9; ctx.fillText(kind === 'verdict' ? "THE PROPHETS' VERDICT" : `${kind === 'points' ? 'MY POINTS' : 'MY CALL'}${fan ? ' · ' + fan.username.toUpperCase() : ''}`, 540, 610); ctx.globalAlpha = 1;
+  if (kind === 'verdict' && V && V.ready) {
+    ctx.font = `600 46px ${SANS}`; ctx.fillText(`${V.match.home} v ${V.match.away}`, 540, 710);
+    ctx.font = `500 34px ${SANS}`; ctx.globalAlpha = .9; ctx.fillText(`${V.total} Prophets · most picked XI (${V.formation.split('').join('-')})`, 540, 765); ctx.globalAlpha = 1;
+    let y = 820;
+    for (const [k, , list] of verdictRows(V)) { if (!list.length) continue; row(ctx, list.map(p => `${p.name} ${p.pct}%`), y, `700 34px ${COND}`); y += 76; }
+    y += 40; const s0 = V.scores[0], f0 = V.scorers[0], R = V.result;
+    ctx.fillStyle = '#fff'; ctx.font = `600 30px ${SANS}`; ctx.globalAlpha = .85; ctx.fillText('MOST CALLED SCORE', 540, y); ctx.globalAlpha = 1;
+    ctx.font = `700 110px ${COND}`; ctx.fillText(`${scoreText(s0.key)}  ·  ${s0.pct}%`, 540, y + 110);
+    ctx.font = `600 40px ${SANS}`; ctx.fillText(`First scorer: ${scorerText(f0.key)} (${f0.pct}%)`, 540, y + 185);
+    ctx.fillText(`Win ${R.win}% · Draw ${R.draw}% · Loss ${R.loss}%`, 540, y + 245);
+  } else if (kind === 'points' && ME && ME.last) {
     const L = ME.last, S = ME.season;
     ctx.font = `600 46px ${SANS}`; ctx.fillText(`${L.match.home} ${L.match.homeGoals}–${L.match.awayGoals} ${L.match.away}`, 540, 720);
     ctx.font = `700 300px ${COND}`; ctx.fillText(String(L.points), 540, 1030);
@@ -776,7 +856,7 @@ async function makeStory(kind) {
     for (const line of ['FWD', 'MID', 'DEF', 'GK']) { const names = f.map((s, i) => s[0] === line && state.xi[i] ? [s[3], state.xi[i]] : null).filter(Boolean).sort((a, b) => a[0] - b[0]).map(x => x[1]); if (names.length) { row(ctx, names, y, `700 38px ${COND}`); y += 82; } }
     ctx.fillStyle = '#fff'; ctx.font = `500 32px ${SANS}`; ctx.globalAlpha = .85; ctx.fillText(`${shapeName()} · v ${away}`, 540, y + 30); ctx.globalAlpha = 1;
   }
-  ctx.fillStyle = '#fff'; ctx.font = `700 40px ${COND}`; ctx.fillText('CALL YOURS · LINK IN BIO', 540, 1760);
+  ctx.fillStyle = '#fff'; ctx.font = `700 40px ${COND}`; ctx.fillText(kind === 'verdict' ? 'JOIN THE PROPHETS · LINK IN BIO' : 'CALL YOURS · LINK IN BIO', 540, 1760);
   ctx.font = `600 34px ${SANS}`; ctx.globalAlpha = .9; ctx.fillText('@arsenalizmm  #AZMMRedProphet', 540, 1815); ctx.globalAlpha = 1;
   return c;
 }
@@ -884,7 +964,7 @@ const tick = () => {
     const d = Math.floor(h / 24), clock = [h % 24, m, s].map(v => String(v).padStart(2, '0')).join(':');
     $('countdown').textContent = d ? `${d}d ${clock}` : clock;
     $('lockText').textContent = 'until picks lock at ' + hhmm(LOCK); }
-  if (locked() !== wasLocked) { wasLocked = locked(); render(); }
+  if (locked() !== wasLocked) { wasLocked = locked(); render(); setTimeout(loadVerdict, 3000); }
 };
 function start(d) {
   LAST = d.lastMatch || null;
@@ -893,7 +973,7 @@ function start(d) {
   $('matchName').innerHTML = `${esc(M.home)}<i>v</i>${esc(M.away)}`; $('comp').textContent = M.competition || 'Premier League';
   $('ko').textContent = when(KO); $('updated').textContent = when(d.updated);
   $('homeLbl').textContent = M.home; $('awayLbl').textContent = M.away;
-  wasLocked = locked(); render(); tick(); setInterval(tick, 1000); loadCount(); loadLeaderboard(); loadMe();
+  wasLocked = locked(); render(); tick(); setInterval(tick, 1000); loadCount(); loadLeaderboard(); loadMe(); loadVerdict();
   if (state.saved) $('lockIn').textContent = 'Update my picks';
   track('open');
   let welcomed = false; try { welcomed = !!localStorage.getItem('rp-welcomed'); } catch (e) {}
