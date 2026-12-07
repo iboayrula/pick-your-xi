@@ -87,7 +87,7 @@ button{cursor:pointer}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:500}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.pitch{position:relative;aspect-ratio:68/82;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(180deg,var(--pitch) 0 10%,var(--pitch2) 10% 20%);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.pitch{position:relative;isolation:isolate;aspect-ratio:68/82;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(180deg,var(--pitch) 0 10%,var(--pitch2) 10% 20%);box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .pitch svg{position:absolute;inset:0;width:100%;height:100%}
 .slot{position:absolute;transform:translate(-50%,-50%);width:clamp(70px,18%,100px);min-height:56px;border-radius:10px;border:2px dashed var(--chalk);background:rgba(0,0,0,.18);color:#fff;display:grid;place-items:center;text-align:center;padding:6px 4px;font-size:12px;line-height:1.15;transition:transform .15s}
 .slot.full{border-style:solid;border-color:#fff;background:#fff;color:#111}
