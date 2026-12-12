@@ -119,6 +119,8 @@ button{cursor:pointer}
 .shape{margin:10px 0 0;font-size:15px;color:var(--soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .shape b{color:var(--ink)}
 .chip.custom{display:inline-flex;align-items:center;background:var(--red);color:#fff;border-color:var(--red);cursor:default}
+.introline{margin:0 0 10px;font-size:15px;line-height:1.45;color:var(--soft)}
+.introline b{color:var(--ink)}
 .quick{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:12px 16px;min-height:52px;border:1.5px dashed var(--red);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer}
 .quick small{display:block;font-weight:400;color:var(--soft);font-size:13px}
 .welcome-steps{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px;font-size:14px;color:var(--soft)}
@@ -478,7 +480,8 @@ function useLastXI() {
 }
 function drawQuick() {
   const plan = !locked() && state.xi.every(n => !n) ? lastXIPlan() : null;
-  $('quickBox').innerHTML = plan ? `<button class="quick" id="lastXI"><span aria-hidden="true">⚡</span><span>Start from Arsenal's last XI<small>The team that started v ${esc(plan.opp)}. Then make your changes.</small></span></button>` : '';
+  const intro = !fan && !state.saved && !locked() ? `<p class="introline">🔮 <b>How it works:</b> build your XI, call the score, then lock it in with your Prophet name. Free, about a minute.</p>` : '';
+  $('quickBox').innerHTML = intro + (plan ? `<button class="quick" id="lastXI"><span aria-hidden="true">⚡</span><span>Start from Arsenal's last XI<small>The team that started v ${esc(plan.opp)}. Then make your changes.</small></span></button>` : '');
 }
 
 // First visit: welcome screen with an optional Prophet name.
@@ -976,7 +979,8 @@ function start(d) {
   if (state.saved) $('lockIn').textContent = 'Update my picks';
   track('open');
   let welcomed = false; try { welcomed = !!localStorage.getItem('rp-welcomed'); } catch (e) {}
-  if (!fan && !welcomed && !state.saved && !locked()) showWelcome();
+  // The welcome pop-up made 9 in 10 visitors leave (Dec 2026 data), so fans now land straight on the game
+  // and choose their Prophet name at Lock in. showWelcome() is kept but no longer opened on arrival.
 }
 fetch('data.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(start)
   .catch(() => { $('matchName').textContent = 'Could not load the next match. Please refresh in a minute.'; });
