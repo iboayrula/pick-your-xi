@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-12T10:46:49+00:00",
+ "updated": "2026-12-12T20:43:02+00:00",
  "match": {
-  "id": 141,
+  "id": 151,
   "home": "Arsenal",
-  "away": "Bournemouth",
+  "away": "Man Utd",
   "homeShort": "ARS",
-  "awayShort": "BOU",
-  "kickoff": "2026-12-13T14:00:00Z",
+  "awayShort": "MUN",
+  "kickoff": "2026-12-20T16:30:00Z",
   "arsenalHome": true,
   "competition": "Premier League"
  },
@@ -18,7 +18,7 @@
    "g": 0,
    "a": 0,
    "xg": 0.0,
-   "form": 2.0,
+   "form": 1.6,
    "news": "",
    "minutes": 1239,
    "hist": [
@@ -138,7 +138,7 @@
    "g": 2,
    "a": 0,
    "xg": 2.07,
-   "form": 3.5,
+   "form": 2.8,
    "news": "",
    "minutes": 1260,
    "hist": [
@@ -178,7 +178,7 @@
    "g": 1,
    "a": 0,
    "xg": 0.64,
-   "form": 1.2,
+   "form": 1.0,
    "news": "",
    "minutes": 1001,
    "hist": [
@@ -218,7 +218,7 @@
    "g": 1,
    "a": 2,
    "xg": 1.26,
-   "form": 0.8,
+   "form": 0.6,
    "news": "",
    "minutes": 962,
    "hist": [
@@ -258,7 +258,7 @@
    "g": 1,
    "a": 0,
    "xg": 0.67,
-   "form": 2.5,
+   "form": 2.0,
    "news": "",
    "minutes": 634,
    "hist": [
@@ -298,7 +298,7 @@
    "g": 0,
    "a": 3,
    "xg": 0.18,
-   "form": 2.0,
+   "form": 1.6,
    "news": "",
    "minutes": 592,
    "hist": [
@@ -338,7 +338,7 @@
    "g": 0,
    "a": 0,
    "xg": 0.02,
-   "form": 1.0,
+   "form": 0.8,
    "news": "",
    "minutes": 231,
    "hist": [
@@ -418,7 +418,7 @@
    "g": 0,
    "a": 0,
    "xg": 0.26,
-   "form": 0.8,
+   "form": 0.6,
    "news": "",
    "minutes": 90,
    "hist": [
@@ -458,7 +458,7 @@
    "g": 3,
    "a": 1,
    "xg": 2.65,
-   "form": 2.5,
+   "form": 2.0,
    "news": "",
    "minutes": 1121,
    "hist": [
@@ -498,7 +498,7 @@
    "g": 0,
    "a": 6,
    "xg": 0.61,
-   "form": 2.8,
+   "form": 2.2,
    "news": "",
    "minutes": 1031,
    "hist": [
@@ -538,7 +538,7 @@
    "g": 2,
    "a": 1,
    "xg": 1.52,
-   "form": 3.8,
+   "form": 3.0,
    "news": "",
    "minutes": 744,
    "hist": [
@@ -578,7 +578,7 @@
    "g": 2,
    "a": 0,
    "xg": 1.15,
-   "form": 2.2,
+   "form": 1.8,
    "news": "",
    "minutes": 685,
    "hist": [
@@ -618,7 +618,7 @@
    "g": 0,
    "a": 2,
    "xg": 0.44,
-   "form": 0.8,
+   "form": 0.6,
    "news": "",
    "minutes": 601,
    "hist": [
@@ -698,7 +698,7 @@
    "g": 2,
    "a": 1,
    "xg": 1.64,
-   "form": 6.0,
+   "form": 4.8,
    "news": "",
    "minutes": 511,
    "hist": [
@@ -738,7 +738,7 @@
    "g": 0,
    "a": 0,
    "xg": 0.22,
-   "form": 1.0,
+   "form": 0.8,
    "news": "",
    "minutes": 500,
    "hist": [
@@ -778,7 +778,7 @@
    "g": 0,
    "a": 1,
    "xg": 1.5,
-   "form": 2.0,
+   "form": 1.6,
    "news": "",
    "minutes": 366,
    "hist": [
@@ -858,7 +858,7 @@
    "g": 0,
    "a": 0,
    "xg": 0.0,
-   "form": 0.5,
+   "form": 0.4,
    "news": "",
    "minutes": 49,
    "hist": [
@@ -898,7 +898,7 @@
    "g": 4,
    "a": 1,
    "xg": 3.45,
-   "form": 4.0,
+   "form": 3.2,
    "news": "",
    "minutes": 976,
    "hist": [
@@ -938,7 +938,7 @@
    "g": 0,
    "a": 1,
    "xg": 1.39,
-   "form": 1.0,
+   "form": 0.8,
    "news": "",
    "minutes": 326,
    "hist": [
