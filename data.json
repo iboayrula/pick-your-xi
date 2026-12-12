@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T06:46:50+00:00",
+ "updated": "2026-12-12T07:44:32+00:00",
  "match": {
   "id": 141,
   "home": "Arsenal",
@@ -659,7 +659,7 @@
    "a": 0,
    "xg": 3.63,
    "form": 0.0,
-   "news": "Thigh injury - Expected back 20 Dec",
+   "news": "Thigh injury - Expected back 27 Dec",
    "minutes": 596,
    "hist": [
     [
@@ -814,12 +814,12 @@
   {
    "name": "Zubimendi",
    "pos": "MID",
-   "status": "i",
+   "status": "d",
    "g": 0,
    "a": 0,
    "xg": 0.21,
    "form": 0.0,
-   "news": "Hamstring injury - Expected back 13 Dec",
+   "news": "Hamstring injury - 75% chance of playing",
    "minutes": 100,
    "hist": [
     [
