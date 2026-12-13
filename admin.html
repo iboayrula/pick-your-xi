@@ -35,7 +35,7 @@ button:disabled{opacity:.5;cursor:wait}
 </style>
 </head>
 <body>
-<header><h1>RED PROPHET · ADMIN</h1><div style="opacity:.9;font-size:14px">Enter the first scorer and calculate points after each match.</div></header>
+<header><h1>RED PROPHET · ADMIN</h1><div style="opacity:.9;font-size:14px">Enter the first scorer and Player of the Match, then calculate points after each match.</div></header>
 <main>
   <section class="card" id="login">
     <label>Admin password<input id="pw" type="password" autocomplete="current-password"></label>
@@ -66,6 +66,7 @@ button:disabled{opacity:.5;cursor:wait}
     </section>
     <section class="card">
       <label>Who scored Arsenal's first goal?<select id="first"></select></label>
+      <label id="motmWrap" hidden>Official Player of the Match<select id="motm"></select></label>
       <button id="calc">Calculate points</button>
       <p class="msg" id="calcMsg"></p>
     </section>
@@ -99,6 +100,11 @@ async function load() {
     if (d.arsenalGoals === 0) sel.append(new Option('No Arsenal goal', 'none'));
     else { sel.append(new Option('Choose…', '')); d.scorers.forEach(s => sel.append(new Option(s.name, s.name))); }
     if (d.scored) sel.value = d.scored.first_scorer;
+    $('motmWrap').hidden = !d.needsMotm;
+    const ms = $('motm'); ms.replaceChildren(new Option('Choose…', ''));
+    (d.played || []).forEach(n => ms.append(new Option(n, n)));
+    ms.append(new Option('Not an Arsenal player', 'other'));
+    if (d.scored && d.scored.motm) ms.value = d.scored.motm;
     drawFunnel(d.funnel);
   } catch (e) {
     $('login').hidden = false; $('panel').hidden = true; $('loginMsg').textContent = e.message;
@@ -131,9 +137,11 @@ $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') { pw = $('pw')
 $('calc').onclick = async () => {
   const first = $('first').value, msg = $('calcMsg');
   if (!first) { msg.className = 'msg bad'; msg.textContent = 'Choose the first scorer.'; return; }
+  const motm = $('motm').value;
+  if (!$('motmWrap').hidden && !motm) { msg.className = 'msg bad'; msg.textContent = 'Choose the Player of the Match.'; return; }
   $('calc').disabled = true; msg.className = 'msg'; msg.textContent = 'Calculating…';
   try {
-    const d = await call('POST', {firstScorer: first});
+    const d = await call('POST', {firstScorer: first, motm});
     msg.textContent = `Done: points calculated for ${d.scored} fan${d.scored === 1 ? '' : 's'}.` + (d.top.length ? ` Top scores: ${d.top.join(', ')}.` : '') + ' The leaderboard is updated.';
     load();
   } catch (e) { msg.className = 'msg bad'; msg.textContent = e.message; }

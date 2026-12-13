@@ -19,7 +19,9 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   try {
     const round = await currentRound(req), m = round.match, locked = Date.now() >= round.lock, admin = isAdmin(req);
-    const picks = await db(`picks?match_id=eq.${m.id}&select=formation,xi,home_goals,away_goals,first_scorer&limit=100000`);
+    let picks;
+    try { picks = await db(`picks?match_id=eq.${m.id}&select=formation,xi,home_goals,away_goals,first_scorer,motm&limit=100000`); }
+    catch (e) { picks = await db(`picks?match_id=eq.${m.id}&select=formation,xi,home_goals,away_goals,first_scorer&limit=100000`); }
     const total = picks.length;
     const base = { match: { id: m.id, home: m.home, away: m.away, kickoff: m.kickoff, arsenalHome: m.arsenalHome }, locked, total, lock: new Date(round.lock).toISOString() };
     if (!admin) return res.status(200).json(base);                      // fans: the count only, never the picks
@@ -43,16 +45,17 @@ export default async function handler(req, res) {
     }
 
     // Scores, result and first scorer
-    const scores = new Map(), scorers = new Map(); let win = 0, draw = 0, loss = 0;
+    const scores = new Map(), scorers = new Map(), motms = new Map(); let win = 0, draw = 0, loss = 0;
     for (const p of picks) {
       scores.set(`${p.home_goals}-${p.away_goals}`, (scores.get(`${p.home_goals}-${p.away_goals}`) || 0) + 1);
       const ars = m.arsenalHome ? p.home_goals : p.away_goals, opp = m.arsenalHome ? p.away_goals : p.home_goals;
       if (ars > opp) win++; else if (ars === opp) draw++; else loss++;
-      scorers.set(p.first_scorer, (scorers.get(p.first_scorer) || 0) + 1);
+      if (p.first_scorer) scorers.set(p.first_scorer, (scorers.get(p.first_scorer) || 0) + 1);
+      if (p.motm) motms.set(p.motm, (motms.get(p.motm) || 0) + 1);
     }
     return res.status(200).json({
       ...base, ready: true, preview: true, formation, xi,
-      formations: top(forms, total, 3), scores: top(scores, total, 3), scorers: top(scorers, total, 3),
+      formations: top(forms, total, 3), scores: top(scores, total, 3), scorers: top(scorers, total, 3), motm: top(motms, total, 3),
       result: { win: pct(win, total), draw: pct(draw, total), loss: pct(loss, total) },
     });
   } catch (e) {

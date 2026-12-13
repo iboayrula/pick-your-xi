@@ -94,9 +94,38 @@ button{cursor:pointer}
 </header>
 
 <style>
-.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;padding-top:24px;padding-bottom:12px}
+.perks{padding-top:18px}
+.perks .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:10px}
+.perks .hd h2{margin:0}
+.perks .hd span{font-size:15px;font-weight:700;color:var(--ink)}
+.perkgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.perkgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.perkgrid{grid-template-columns:minmax(0,1fr)}}
+.perk{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.perk .ic{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:20px;background:var(--bg);border:1px solid var(--line)}
+.perk.top{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.perk.top .ic{background:var(--red);border-color:var(--red)}
+.perk.prize{border-color:#e8b100;box-shadow:0 0 0 1px #e8b100 inset;background:light-dark(#fffbea,#1c1806)}
+.perk.prize .ic{background:#e8b100;border-color:#e8b100}
+.perk.prize strong{color:var(--ink)}
+.perk b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:20px;line-height:1.1}
+.perk span{font-size:13px;color:var(--soft);line-height:1.35;display:block;margin-top:2px}
+</style>
+<section class="wrap perks" aria-labelledby="perkHead">
+  <div class="hd"><h2 id="perkHead">Play for the shoutout</h2><span>Free to play. Weekly shoutouts, and an Arsenal shirt for the Season Prophet.</span></div>
+  <div class="perkgrid">
+    <div class="perk top"><div class="ic" aria-hidden="true">😱</div><div><b>Prophet of the Week</b><span>Most points in the match. Your name on the @arsenalizmm story.</span></div></div>
+    <div class="perk"><div class="ic" aria-hidden="true">🎯</div><div><b>Called it!</b><span>Nail the exact score and the first scorer: we shout you out after the match.</span></div></div>
+    <div class="perk"><div class="ic" aria-hidden="true">🔥</div><div><b>Prophet of the Month</b><span>Most points across the month's matches. Featured at month end.</span></div></div>
+    <div class="perk prize"><div class="ic" aria-hidden="true">👕</div><div><b>Season Prophet</b><span><strong>Wins an Arsenal shirt.</strong> Top of the table after the final match.</span></div></div>
+  </div>
+</section>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;padding-top:24px;padding-bottom:12px;align-items:stretch}
+.main>section{display:flex;flex-direction:column;min-height:0}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;min-height:48px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:500}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pitch{position:relative;isolation:isolate;aspect-ratio:68/82;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(180deg,var(--pitch) 0 10%,var(--pitch2) 10% 20%);box-shadow:0 10px 30px rgba(0,0,0,.18)}
@@ -154,8 +183,10 @@ button{cursor:pointer}
   </section>
 
 <style>
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.squad{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:640px;overflow:auto;padding:2px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;min-height:48px}
+.filters h2{margin:0 8px 0 0}
+.squad{flex:1 1 auto;contain:size;min-height:300px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:max-content;gap:8px;overflow:auto;padding:2px}
+@media(max-width:860px){.squad{contain:none;max-height:560px}}
 .p{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;text-align:left;min-height:44px;display:grid;gap:2px}
 .p b{font-family:"Barlow Condensed",sans-serif;font-size:20px;line-height:1.05}
 .p .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:12px;color:var(--soft)}
@@ -168,16 +199,16 @@ button{cursor:pointer}
 .tag{font-weight:600;color:var(--ink)}
 </style>
   <section aria-labelledby="squadHead">
-    <h2 id="squadHead">Squad</h2>
     <div class="filters" role="group" aria-label="Filter by position">
+      <h2 id="squadHead">Squad</h2>
       <button class="chip" data-pos="ALL" aria-pressed="true">All</button>
-      <button class="chip" data-pos="GK" aria-pressed="false">Goalkeepers</button>
-      <button class="chip" data-pos="DEF" aria-pressed="false">Defenders</button>
-      <button class="chip" data-pos="MID" aria-pressed="false">Midfielders</button>
-      <button class="chip" data-pos="FWD" aria-pressed="false">Forwards</button>
+      <button class="chip" data-pos="GK" aria-pressed="false" aria-label="Goalkeepers">GK</button>
+      <button class="chip" data-pos="DEF" aria-pressed="false" aria-label="Defenders">DEF</button>
+      <button class="chip" data-pos="MID" aria-pressed="false" aria-label="Midfielders">MID</button>
+      <button class="chip" data-pos="FWD" aria-pressed="false" aria-label="Forwards">FWD</button>
     </div>
     <div class="squad" id="squad"></div>
-    <p class="note">Stats: Premier League goals (G), assists (A), expected goals (xG) and FPL form. Departed players are left out; injured players can't be picked.</p>
+    <p class="note">Stats: Premier League goals (G), assists (A), expected goals (xG) and FPL form. Departed players are left out; injured players can't be picked, doubtful ones can.</p>
   </section>
 </main>
 
@@ -189,10 +220,6 @@ button{cursor:pointer}
 .bench .slot.target{transform:scale(1.04);border-color:var(--red)}
 section.band{padding-top:20px;padding-bottom:8px}
 </style>
-<section class="wrap band" aria-labelledby="benchHead">
-  <h2 id="benchHead">Substitutes <span class="note" id="benchCount"></span></h2>
-  <div class="bench" id="bench"></div>
-</section>
 
 <style>
 .predict{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end}
@@ -202,21 +229,55 @@ section.band{padding-top:20px;padding-bottom:8px}
 .score .dash{font-size:28px;padding-top:20px}
 .field{display:grid;gap:4px;font-size:14px;color:var(--soft)}
 .field select{min-height:48px;min-width:220px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
-.go{background:var(--red);color:#fff;border:0;border-radius:12px;padding:14px 26px;font-weight:600;font-size:17px;min-height:52px}
+.go{background:#1f8a4c;color:#fff;border:0;border-radius:12px;padding:14px 26px;font-weight:600;font-size:17px;min-height:52px;margin-top:24px}
 .go:disabled{opacity:.5;cursor:not-allowed}
+.go.done{background:var(--red);opacity:1}
+.go:not(:disabled):hover{filter:brightness(1.08)}
+.board{background:var(--pitch);color:#fff;border-radius:16px;padding:18px;max-width:560px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.board .teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.25)}
+.tm{display:grid;gap:6px;justify-items:center;font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700}
+.tm input{width:84px;height:72px;text-align:center;font-family:"Barlow Condensed",sans-serif;font-size:44px;font-weight:700;border:0;border-radius:12px;background:#fff;color:#111}
+.tm input:disabled{opacity:.85}
+.board .vs{font-family:"Barlow Condensed",sans-serif;font-size:36px;padding-top:30px}
+.bsec{padding-top:14px}
+.bh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;align-items:baseline;margin-bottom:8px}
+.bh b{font-family:"Barlow Condensed",sans-serif;font-size:22px}
+.bh span{font-size:13px;opacity:.85}
+.goals{display:grid;gap:6px}
+.gs{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border-radius:10px;border:0;background:#fff;color:#111;padding:6px 14px;text-align:left}
+.gs.empty{background:rgba(0,0,0,.18);color:#fff;border:2px dashed rgba(255,255,255,.7)}
+.gs .n{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:16px;background:var(--red);color:#fff}
+.gs.empty .n{background:rgba(255,255,255,.25)}
+.gs b{font-family:"Barlow Condensed",sans-serif;font-size:22px;flex:1}
+.gs .x{font-size:13px;color:#5b6660}
+.gs .star{color:#e8b100;font-size:20px}
+.gs .first{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:#e8b100;color:#1a1400;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.gs.empty .first{background:rgba(255,255,255,.9)}
+.gs:disabled{cursor:default}
+.tally{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tally span{background:rgba(255,255,255,.16);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.bnote{font-size:13px;opacity:.85;margin:8px 0 0}
 .err{color:var(--red);font-size:14px;min-height:22px;margin-top:8px}
 </style>
 <section class="wrap band" aria-labelledby="predHead">
   <h2 id="predHead">Your prediction</h2>
-  <div class="predict">
-    <div class="score">
-      <label><span id="homeLbl">Home</span><input id="sH" type="number" min="0" max="15" inputmode="numeric" aria-label="Home team goals"></label>
-      <span class="dash">–</span>
-      <label><span id="awayLbl">Away</span><input id="sA" type="number" min="0" max="15" inputmode="numeric" aria-label="Away team goals"></label>
+  <div class="board">
+    <div class="teams">
+      <label class="tm"><span id="homeLbl">Home</span><input id="sH" type="number" min="0" max="10" inputmode="numeric" aria-label="Home team goals" placeholder="–"></label>
+      <span class="vs">–</span>
+      <label class="tm"><span id="awayLbl">Away</span><input id="sA" type="number" min="0" max="10" inputmode="numeric" aria-label="Away team goals" placeholder="–"></label>
     </div>
-    <label class="field">Arsenal's first goalscorer<select id="scorer"></select></label>
-    <button class="go" id="lockIn">Lock in my XI</button>
+    <div class="bsec">
+      <div class="bh"><b>Arsenal scorers</b><span>First scorer 1 pt · 1 pt for every goal you call right</span></div>
+      <div id="goals" class="goals"></div>
+    </div>
+    <div class="bsec">
+      <div class="bh"><b>Player of the Match</b><span>2 pts</span></div>
+      <div id="motmSlot"></div>
+    </div>
+    <p class="bnote" style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.25)">Goals, assists and clean sheets from players in your XI earn points automatically. Nothing else to pick.</p>
   </div>
+  <button class="go" id="lockIn">Lock in my picks</button>
   <p class="err" id="err" aria-live="polite"></p>
 </section>
 
@@ -248,7 +309,10 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px}
 .pts{width:100%;border-collapse:collapse;font-size:15px}
 .pts td{padding:7px 0;border-bottom:1px solid var(--line)}
 .pts td:last-child{text-align:right;font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;white-space:nowrap;color:var(--red)}
-.awards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.awards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.awards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ex{display:grid;gap:8px;margin-top:8px}
+.ex div{background:var(--card);border-left:4px solid var(--red);border-radius:8px;padding:10px 12px;font-size:15px}
 @media(max-width:600px){.awards{grid-template-columns:minmax(0,1fr)}}
 .award{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 .award b{font-family:"Barlow Condensed",sans-serif;font-size:21px;display:block}
@@ -326,19 +390,20 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px}
 </section>
 <section class="wrap info" id="how-it-works" aria-labelledby="infoHead">
   <h2 id="infoHead">How it works</h2>
-  <p class="lead">AZMM Red Prophet is a free prediction game for Arsenal fans, made by @arsenalizmm. Before every match you pick the team you think starts, predict the score, and earn points when you're right and when your players deliver. No money, no betting, just bragging rights.</p>
+  <p class="lead">AZMM Red Prophet is a free prediction game for Arsenal fans, made by @arsenalizmm. Before every match you pick the team you think starts, predict the score and who scores, and earn points when you're right and when your players deliver. No money, no betting, just bragging rights.</p>
   <p class="callout"><b>How it works:</b> choose a Prophet name when you lock in and your picks are saved online. Points are added after each match. Only this phone can change your picks, so don't clear your browser data.</p>
 
   <div class="cols">
     <div>
       <h3>How to play</h3>
       <ol class="steps">
-        <li>Choose a formation.</li>
+        <li>Choose a formation and pick your starting XI.</li>
         <li>Tap a player to see his last 3 matches and pick his position, or tap an empty spot to fill it.</li>
-        <li>Add up to 9 substitutes if you like. The bench is optional.</li>
-        <li>Predict the score and Arsenal's first goalscorer.</li>
+        <li>Predict the score. Each Arsenal goal gets a line: goal 1 is your first scorer, then pick who scores the rest. Scorer picks are optional.</li>
+        <li>Pick your Player of the Match.</li>
         <li>Lock in before picks close, 75 minutes before kick-off, ahead of official team news.</li>
       </ol>
+      <p class="note" style="margin:10px 0 0;font-size:14px">That's all you pick. Goals, assists and clean sheets from players in your XI are added to your score automatically after the match.</p>
     </div>
     <div>
       <h3>★ AZMM rating</h3>
@@ -351,35 +416,40 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px}
         <tr><td>Each correct starter in your XI</td><td>1 (max 11)</td></tr>
         <tr><td>Exact score</td><td>3</td></tr>
         <tr><td>Correct result only (win, draw or loss)</td><td>1</td></tr>
-        <tr><td>Arsenal's first goalscorer</td><td>2</td></tr>
-        <tr><td>Each bench pick who comes on</td><td>1</td></tr>
+        <tr><td>Arsenal's first goalscorer</td><td>1</td></tr>
+        <tr><td>Every Arsenal goal you call right</td><td>1 each</td></tr>
+        <tr><td>Player of the Match</td><td>2</td></tr>
       </table>
+      <p class="note" style="margin:8px 0 0">Each Arsenal goal in your score gets one scorer. Pick a player twice if you think he scores twice. Player of the Match is the official Premier League award; if it goes to an opposition player, nobody gets those 2 points.</p>
+      <h3 style="margin-top:20px">Examples</h3>
+      <div class="ex">
+        <div><b>Havertz</b> is in your XI and scores a hat-trick: <b>3 points</b>, 1 for each goal.</div>
+        <div><b>Havertz</b> is in your XI, scores one and sets up another: <b>2 points</b>, 1 for the goal and 1 for the assist.</div>
+        <div>Arsenal win 2–0 with <b>Raya</b> in your XI: <b>1 point</b> for him and 1 for each of your defenders who plays the whole match.</div>
+        <div><b>Havertz</b> is in your XI and you pick him for goal 1. He scores first and sets up the second: <b>4 points</b>. That's 1 for his goal, 1 for his assist, 1 for calling the first scorer and 1 for the goal you called.</div>
+      </div>
     </div>
     <div>
       <h3>Performance points</h3>
       <table class="pts">
-        <tr><td>Your starter scores a goal</td><td>3</td></tr>
-        <tr><td>Your starter assists a goal</td><td>2</td></tr>
+        <tr><td>Each goal by your starter (hat-trick = 3)</td><td>1 each</td></tr>
+        <tr><td>Each assist by your starter</td><td>1 each</td></tr>
         <tr><td>Clean sheet: Arsenal concede no goals and your goalkeeper or defender plays the whole match</td><td>1</td></tr>
         <tr><td>Your starter's ★ rating is 8.0 or more</td><td>1</td></tr>
       </table>
-      <p class="note" style="margin:8px 0 0">Only players in your starting XI who play earn performance points. Bench picks earn their 1 point for coming on.</p>
+      <p class="note" style="margin:8px 0 0">Added automatically, like Fantasy Premier League. Only players in your starting XI who play earn performance points. Points before Arsenal v Man Utd used the old rules.</p>
     </div>
   </div>
 
   <h3 style="margin-top:28px">Awards</h3>
   <div class="awards">
-    <div class="award"><b>Prophet of the week</b>Most points in the match. Featured on the @arsenalizmm story.</div>
-    <div class="award"><b>Prophet of the month</b>Most points across the month's matches.</div>
-    <div class="award"><b>Season Prophet</b>Top of the season leaderboard after the final match.</div>
+    <div class="award"><b>Prophet of the week 😱</b>Most points in the match. Featured on the @arsenalizmm story.</div>
+    <div class="award"><b>Called it! 🎯</b>Exact score and first scorer both right. Shoutout after the match.</div>
+    <div class="award"><b>Prophet of the month 🔥</b>Most points across the month's matches.</div>
+    <div class="award"><b>Season Prophet 👕</b>Top of the season leaderboard after the final match wins an Arsenal shirt.</div>
   </div>
   <p class="note" style="margin:8px 0 0">Ties: most correct starters wins, then most exact scores, then whoever joined first.</p>
 
-  <h3 style="margin-top:28px">What's coming</h3>
-  <ul class="soon">
-    <li><span class="st later">Soon</span><span>Who should Arsenal sign? Vote for your #1 transfer target before the January window.</span></li>
-    <li><span class="st later">Later</span><span>Private leagues: play against your friends.</span></li>
-  </ul>
   <h3 style="margin-top:28px">Add it to your home screen</h3>
   <p style="margin:0">Open the game in your phone's browser. <b>iPhone (Safari):</b> tap Share, then <b>Add to Home Screen</b>. <b>Android (Chrome):</b> tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>. Red Prophet then opens full screen from its own icon, like an app.</p>
 </section>
@@ -423,6 +493,50 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px}
   </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
+<style>
+.cele{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at center,rgba(20,4,6,.55),rgba(5,1,2,.82));opacity:0;transition:opacity .6s ease}
+.cele.show{opacity:1}
+.cele[hidden]{display:none}
+.cele canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.ccard{position:relative;width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto;text-align:center;color:#fff;border-radius:22px;padding:26px 22px 20px;background:linear-gradient(160deg,#c8101a 0%,#7d0710 60%,#3b0307 100%);box-shadow:0 0 0 2px rgba(255,213,74,.75),0 0 60px rgba(255,190,60,.45),0 30px 80px rgba(0,0,0,.5);transform:scale(.6);opacity:0;transition:transform .8s cubic-bezier(.2,1.4,.35,1),opacity .6s ease .1s}
+.cele.show .ccard{transform:scale(1);opacity:1}
+.ccard::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 20deg,rgba(255,215,90,.18) 30deg,transparent 40deg 80deg,rgba(255,215,90,.14) 95deg,transparent 110deg 160deg,rgba(255,215,90,.18) 175deg,transparent 190deg 250deg,rgba(255,215,90,.14) 265deg,transparent 280deg);animation:rays 14s linear infinite;pointer-events:none}
+@keyframes rays{to{transform:rotate(360deg)}}
+.ccard>*{position:relative}
+.ccard .crown{font-size:54px;line-height:1;filter:drop-shadow(0 4px 12px rgba(255,200,60,.7));animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
+.ccard .kick{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ffd54a;margin-top:10px}
+.ccard h3{font-family:"Barlow Condensed",sans-serif;font-size:clamp(34px,10vw,46px);line-height:1;margin:6px 0 6px;background:linear-gradient(180deg,#fff 30%,#ffd54a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ccard .lead2{font-size:15px;opacity:.92;margin:0 0 16px}
+.ccard .crows{display:grid;gap:8px;text-align:left}
+.ccard .row2{display:flex;justify-content:space-between;gap:12px;align-items:baseline;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px 14px;opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease}
+.cele.show .row2{opacity:1;transform:none}
+.ccard .row2 span{font-size:13px;opacity:.8}
+.ccard .row2 b{font-family:"Barlow Condensed",sans-serif;font-size:21px;text-align:right}
+.ccard .row2.big{flex-direction:column;align-items:center;text-align:center;gap:2px}
+.ccard .row2.big b{font-size:clamp(22px,7.4vw,30px);white-space:nowrap;color:#ffd54a;text-align:center}
+.ccard .luck{margin:14px 0 0;font-size:14px;opacity:.9}
+.ccard .igrow,.ccard .cbtns{display:flex;gap:8px;margin-top:12px}
+.ccard .igrow button,.ccard .cbtns button{flex:1;min-height:48px;border-radius:12px;font-weight:700;font-size:15px;border:0;color:#fff}
+.ccard .igrow button{background:linear-gradient(45deg,#f9a825,#e1306c 45%,#833ab4)}
+.ccard .igrow button.dm{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+.ccard .cbtns .gold{background:linear-gradient(180deg,#ffe07a,#e8b100);color:#2a1d00}
+.actions .ig{background:linear-gradient(45deg,#f9a825,#e1306c 45%,#833ab4)!important;color:#fff!important}
+@media (prefers-reduced-motion:reduce){.ccard,.row2,.cele{transition:none!important}}
+</style>
+<div class="cele" id="cele" hidden role="dialog" aria-modal="true" aria-labelledby="celeTitle">
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <div class="ccard" id="ccard">
+    <div class="crown" aria-hidden="true">🔮</div>
+    <div class="kick" id="celeKick">Red Prophet</div>
+    <h3 id="celeTitle">You're locked in!</h3>
+    <p class="lead2" id="celeLead">Your call is sealed. Now let the boys deliver.</p>
+    <div class="crows" id="celeRows"></div>
+    <p class="luck">Share it and tag <b>@arsenalizmm</b> to be in the running for this week's shoutout 📣</p>
+    <div class="igrow"><button data-act="celestory">📸 Share to my story</button><button class="dm" data-act="dm">💬 Send to @arsenalizmm</button></div>
+    <div class="cbtns"><button class="gold" data-act="celeclose">See my card</button></div>
+  </div>
+</div>
 
 <script>
 {
@@ -472,14 +586,14 @@ function lastXIPlan() {
   return {form: best.form, xi: best.xi, out, opp: LAST.arsenalHome ? LAST.away : LAST.home};
 }
 function useLastXI() {
-  const plan = lastXIPlan(); if (!plan || locked()) return;
+  const plan = lastXIPlan(); if (!plan || frozen()) return;
   state.form = plan.form; state.custom = {}; state.xi = plan.xi;
   state.bench = state.bench.map(n => n && plan.xi.includes(n) ? null : n);
   state.saved = null; save(); render(); track('lastxi'); track('first'); if (state.xi.every(Boolean)) track('xi');
   toast(plan.out.length ? `Last XI loaded. ${plan.out.join(', ')} can't play, so fill that spot.` : `Last XI v ${plan.opp} loaded. Tweak it, then call the score.`);
 }
 function drawQuick() {
-  const plan = !locked() && state.xi.every(n => !n) ? lastXIPlan() : null;
+  const plan = !frozen() && state.xi.every(n => !n) ? lastXIPlan() : null;
   const intro = !fan && !state.saved && !locked() ? `<p class="introline">🔮 <b>How it works:</b> build your XI, call the score, then lock it in with your Prophet name. Free, about a minute.</p>` : '';
   $('quickBox').innerHTML = intro + (plan ? `<button class="quick" id="lastXI"><span aria-hidden="true">⚡</span><span>Start from Arsenal's last XI<small>The team that started v ${esc(plan.opp)}. Then make your changes.</small></span></button>` : '');
 }
@@ -530,11 +644,12 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let fan = null;   // {username, token} for this phone, once the fan has saved online
 try { fan = JSON.parse(localStorage.getItem('rp-fan')); } catch (e) {}
-const fresh = () => ({form:'433', custom:{}, xi:Array(11).fill(null), bench:Array(9).fill(null), sH:'', sA:'', scorer:'', saved:null});
+const fresh = () => ({form:'433', custom:{}, xi:Array(11).fill(null), bench:Array(9).fill(null), sH:'', sA:'', scorer:'', goals:[], motm:'', saved:null});
 let state = fresh();
 let filter = 'ALL', pending = null, toastTimer = null;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 const locked = () => Date.now() >= LOCK;
+const frozen = () => locked() || !!state.saved;   // once picks are locked in, nothing changes until "Edit my picks"
 const player = n => SQUAD.find(p => p.name === n);
 // Where a player stands decides his role, like in PES/FIFA. y: 0 = attack end, 100 = own goal line.
 const ROLE = {ST:'Striker', LW:'Left wing', RW:'Right wing', LAM:'Left attacking mid', CAM:'Central attacking mid', RAM:'Right attacking mid',
@@ -559,7 +674,7 @@ const spotName = (area, i) => area === 'xi' ? slots()[i][2] : 'Substitutes bench
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2600); }
 
 function place(name, area, i) {
-  if (locked() || !name) return;
+  if (frozen() || !name) return;
   const from = where(name), old = state[area][i];
   if (from) state[from[0]][from[1]] = null;
   state[area][i] = name;
@@ -568,7 +683,7 @@ function place(name, area, i) {
   if (area === 'xi') { track('first'); if (state.xi.every(Boolean)) track('xi'); }
 }
 function askPlace(name, area, i) {
-  const p = player(name); if (!p || !ok(p)) return;
+  const p = player(name); if (!p || !ok(p) || frozen()) return;
   const s = area === 'xi' ? slots()[i] : null, old = state[area][i], from = where(name);
   const spot = s ? s[2].toLowerCase() : 'the bench';
   const msgs = [];
@@ -596,8 +711,7 @@ function playerMenu(name) {
     const list = f.map((s, i) => s[0] === g ? opt(name, 'xi', i) : '').join('');
     return list ? `<div class="grp">${GROUP[g]}</div>${list}` : '';
   }).join('');
-  const b = state.bench.indexOf(null), w = where(name);
-  const bench = w && w[0] === 'bench' ? '' : b > -1 ? `<button class="opt" data-act="put" data-name="${esc(name)}" data-area="bench" data-i="${b}"><span>Substitutes bench</span><small>${9 - state.bench.filter(Boolean).length} spots left</small></button>` : '<p class="note">The bench is full.</p>';
+  const w = where(name);
   const remove = w ? `<button class="opt danger" data-act="remove" data-name="${esc(name)}"><span>Remove from my team</span></button>` : '';
   const recent = games(name).map(x => {
     const away = x.opp[0] === '@', [h, a] = x.sc.split('-').map(Number), us = away ? a : h, them = away ? h : a;
@@ -605,7 +719,7 @@ function playerMenu(name) {
     return `<div class="game"><span class="opp">${away ? '@ ' + x.opp.slice(1) : 'v ' + x.opp}</span><span class="res">${res} ${us}–${them}</span><span class="det">${x.min ? x.min + "'" + (bits ? ' · ' + bits : '') : 'Did not play'}</span>${star(x.r, 'big')}</div>`;
   }).join('');
   openSheet(`Where does ${name} play?`, `${GROUP[p.pos]} · season: G ${p.g} · A ${p.a} · xG ${p.xg.toFixed(2)}`,
-    `<div class="grp">Last 3 matches · AZMM rating</div><div class="games">${recent}</div><div class="grp">Best fit: ${GROUP[p.pos].toLowerCase()}${p.alt ? ' & ' + GROUP[p.alt].toLowerCase() : ''}</div>${mine}${bench}<details><summary>Other positions</summary>${others}</details>${remove}`);
+    `<div class="grp">Last 3 matches · AZMM rating</div><div class="games">${recent}</div><div class="grp">Best fit: ${GROUP[p.pos].toLowerCase()}${p.alt ? ' & ' + GROUP[p.alt].toLowerCase() : ''}</div>${mine}<details><summary>Other positions</summary>${others}</details>${remove}`);
 }
 function slotMenu(area, i) {
   const s = area === 'xi' ? slots()[i] : null, free = SQUAD.filter(p => ok(p) && !where(p.name));
@@ -639,12 +753,10 @@ function render() {
   document.querySelectorAll('[data-form]').forEach(b => b.setAttribute('aria-pressed', !moved() && b.dataset.form === state.form));
   $('customChip').innerHTML = moved() ? `<span class="chip custom">✎ ${shapeName()}</span>` : '';
   drawQuick();
-  $('shape').innerHTML = moved() ? `Your shape: <b>${shapeName()}</b> <button id="resetShape" class="linkbtn"${locked() ? ' disabled' : ''}>Reset shape</button>` : '';
+  $('shape').innerHTML = moved() ? `Your shape: <b>${shapeName()}</b> <button id="resetShape" class="linkbtn"${frozen() ? ' disabled' : ''}>Reset shape</button>` : '';
   document.querySelectorAll('[data-pos]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pos === filter));
   const pitch = $('pitch'); pitch.querySelectorAll('.slot').forEach(s => s.remove());
   pitch.insertAdjacentHTML('beforeend', slots().map((s, i) => slotHTML('xi', i, s)).join(''));
-  $('bench').innerHTML = state.bench.map((_, i) => slotHTML('bench', i, null)).join('');
-  $('benchCount').textContent = `${state.bench.filter(Boolean).length} of 9`;
   $('squad').innerHTML = SQUAD.filter(p => filter === 'ALL' || fits(p, filter)).map(p => {
     const w = where(p.name), out = !ok(p);
     const tag = w ? (w[0] === 'xi' ? slots()[w[1]][1] : 'Bench') : '';
@@ -652,35 +764,34 @@ function render() {
       <span class="row"><span>${p.alt ? p.pos + ' · ' + p.alt : p.pos}</span><span class="tag">${out ? esc(p.news) : tag || (p.news ? '⚠ ' + esc(p.news) : '')}</span></span><span class="nm"><b>${esc(p.name)}</b>${star(avgRate(p.name))}</span>
       <span class="stats">G ${p.g} · A ${p.a} · xG ${p.xg.toFixed(2)} · form ${p.form.toFixed(1)}</span></button>`;
   }).join('');
-  const opts = SQUAD.filter(p => ok(p) && p.pos !== 'GK');
-  $('scorer').innerHTML = `<option value="">Choose a player</option><option value="none">No Arsenal goal</option>` + opts.map(p => `<option ${state.scorer === p.name ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
-  if (state.scorer === 'none') $('scorer').value = 'none';
   $('sH').value = state.sH; $('sA').value = state.sA;
-  const L = locked();
-  document.querySelectorAll('input,select,#lockIn,#clear,[data-form]').forEach(el => el.disabled = L);
-  $('hint').textContent = L ? 'Picks are locked: official team news is out.' : 'Tap a player to choose his position, tap an empty spot to fill it. Drag a player on the pitch to fine-tune his spot.';
-  showResult();
+  const L = locked(), F = frozen();
+  document.querySelectorAll('#sH,#sA,#lockIn,#clear,[data-form]').forEach(el => el.disabled = F);
+  lockBtn();
+  $('hint').textContent = L ? 'Picks are locked: official team news is out.' : state.saved ? 'Your picks are locked in. Tap “Edit my picks” below your card to change them.' : 'Tap a player to choose his position, tap an empty spot to fill it. Drag a player on the pitch to fine-tune his spot.';
+  renderBoard(); showResult();
 }
 function showResult() {
   const r = $('result');
   if (!state.saved) { r.className = 'result'; r.innerHTML = ''; return; }
   const f = slots(), rows = ['FWD','MID','DEF','GK'].map(role => f.map((s, i) => s[0] === role ? [state.xi[i], s[1]] : null).filter(Boolean));
-  const scorer = state.scorer === 'none' ? 'No Arsenal goal' : state.scorer;
   r.className = 'result show';
   r.innerHTML = `<h3>My Red Prophet call: ${esc(M.home)} v ${esc(M.away)}</h3>${state.online && fan ? `<div class="sub">✓ Saved online as <b>${esc(fan.username)}</b></div>` : ""}<div class="sub">${esc(shapeName())} · picked ${esc(when(state.saved))}</div>
     <div class="lines">${rows.map(l => `<div class="line">${l.map(([n, c]) => `<span>${esc(n)} <small style="opacity:.6">${c}</small></span>`).join('')}</div>`).join('')}</div>
-    <div class="sub">Bench: ${esc(state.bench.filter(Boolean).join(', ') || 'none picked')}</div>
-    <p style="margin:14px 0 0"><span class="big">${esc(M.home)} ${esc(state.sH)} – ${esc(state.sA)} ${esc(M.away)}</span><br><span class="sub">First Arsenal scorer: ${esc(scorer)}</span></p>
-    <div class="actions"><button id="story">Share as story</button><button id="copy">Copy as text</button><button id="edit">Edit my picks</button></div>`;
+    <p style="margin:14px 0 0"><span class="big">${esc(M.home)} ${esc(state.sH)} – ${esc(state.sA)} ${esc(M.away)}</span></p>
+    <p class="sub" style="margin:8px 0 0">First Arsenal scorer: <b>${esc(firstText())}</b>${arsGoals() > 0 ? ` · Scorers: <b>${esc(scorerList())}</b>` : ''}<br>Player of the Match: <b>${esc(state.motm || 'not picked')}</b></p>
+    <p class="sub" style="margin:12px 0 0">📣 Share your call and tag <b>@arsenalizmm</b> to be in the running for this week's shoutout.</p>
+    <div class="actions"><button id="story" class="ig">📸 Share to my story</button><button class="ig" data-act="dm">💬 Send to @arsenalizmm</button><button id="copy">Copy as text</button>${locked() ? '' : '<button id="edit">Edit my picks</button>'}</div>`;
 }
 function lockIn() {
   track('lock');
+  if (frozen()) return;
   const missing = state.xi.filter(n => !n).length, err = $('err');
-  state.sH = $('sH').value; state.sA = $('sA').value; state.scorer = $('scorer').value;
+  state.sH = $('sH').value; state.sA = $('sA').value;
   if (missing) return err.textContent = `Pick ${missing} more player${missing > 1 ? 's' : ''} for the starting XI.`;
   if (state.sH === '' || state.sA === '') return err.textContent = 'Add your score prediction.';
-  if (!state.scorer) return err.textContent = "Choose Arsenal's first goalscorer, or No Arsenal goal.";
-  if (state.scorer === 'none' && Number(M.arsenalHome ? state.sH : state.sA) > 0) return err.textContent = 'You predicted an Arsenal goal, so pick who scores first.';
+  if (!state.motm) return err.textContent = 'Pick your Player of the Match.';
+  syncGoals(); state.scorer = arsGoals() === 0 ? 'none' : (state.goals[0] || '');
   err.textContent = '';
   if (!fan) return askUsername();
   sendPicks(fan.username, fan.token);
@@ -697,8 +808,8 @@ async function sendPicks(username, token) {
   btn.disabled = true; btn.textContent = 'Saving…';
   try {
     const r = await fetch('/api/pick', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
-      username, token, matchId: M.id, formation: state.form, xi: state.xi, bench: state.bench,
-      homeGoals: Number(state.sH), awayGoals: Number(state.sA), firstScorer: state.scorer})});
+      username, token, matchId: M.id, formation: state.form, xi: state.xi, bench: [],
+      homeGoals: Number(state.sH), awayGoals: Number(state.sA), firstScorer: state.scorer, scorers: state.goals.map(g => g || ''), motm: state.motm})});
     const d = await r.json().catch(() => ({}));
     if (!r.ok) {
       if (d.reset) { fan = null; try { localStorage.removeItem('rp-fan'); } catch (e) {} drawMe(); return askUsername(d.error); }
@@ -706,12 +817,113 @@ async function sendPicks(username, token) {
       closeSheet(); err.textContent = d.error || 'Could not save. Please try again.'; return;
     }
     if (d.token) { fan = {username: d.username, token: d.token}; try { localStorage.setItem('rp-fan', JSON.stringify(fan)); } catch (e) {} }
-    closeSheet(); state.saved = Date.now(); state.online = true; save(); render(); loadCount(); loadMe(); loadVerdict(); track('saved');
-    $('result').scrollIntoView({behavior: 'smooth', block: 'start'});
+    closeSheet(); state.saved = Date.now(); state.online = true; state.needsUpdate = false; save(); render(); loadCount(); loadMe(); loadVerdict(); track('saved');
+    celebrate();
   } catch (e) {
     closeSheet(); err.textContent = 'No connection. Please try again.';
-  } finally { btn.disabled = locked(); btn.textContent = state.saved ? 'Update my picks' : 'Lock in my XI'; }
+  } finally { lockBtn(); }
 }
+// ---------- Scoreboard picks: a scorer for each Arsenal goal (goal 1 = first scorer) + Player of the Match ----------
+const arsGoals = () => { const v = M.arsenalHome ? state.sH : state.sA; return v === '' || v == null ? null : Math.min(10, Math.max(0, Number(v))); };
+function syncGoals() { const m = arsGoals() ?? 0; state.goals = Array.from({length: m}, (_, i) => (state.goals || [])[i] || null); }
+const counts = () => state.goals.reduce((m, n) => { if (n) m[n] = (m[n] || 0) + 1; return m; }, {});
+const scorerList = () => { const c = counts(), miss = state.goals.filter(g => !g).length; return [...Object.entries(c).map(([n, g]) => `${n} ${g}`), miss ? `${miss} not picked` : ''].filter(Boolean).join(', ') || 'none'; };
+const firstText = () => arsGoals() === 0 ? 'No Arsenal goal' : (state.goals[0] || 'not picked');
+const threat = p => p.xg + p.g * 0.5 + p.form * 0.15;
+function renderBoard() {
+  syncGoals();
+  const m = arsGoals(), c = counts(), L = frozen() ? 'disabled' : '';
+  let h;
+  if (m === null) h = '<p class="bnote" style="margin:0">Fill in the score first. Each Arsenal goal gets a line here.</p>';
+  else if (m === 0) h = '<p class="bnote" style="margin:0">No Arsenal goal predicted, so no scorers to pick.</p>';
+  else {
+    const fb = i => i === 0 ? '<span class="first">First scorer</span>' : '';
+    const tally = Object.keys(c).length ? `<div class="tally">${Object.entries(c).map(([k, v]) => `<span>${esc(k)} × ${v}</span>`).join('')}<span>${m} goal${m > 1 ? 's' : ''} in total</span></div>` : `<div class="tally"><span>${m} Arsenal goal${m > 1 ? 's' : ''} to call</span></div>`;
+    h = tally + state.goals.map((n, i) => n
+      ? `<button class="gs" data-act="goal" data-i="${i}" ${L}><span class="n">${i + 1}</span><b>${esc(n)}</b>${fb(i)}${c[n] > 1 && i ? `<span class="x">${c[n]} goals</span>` : ''}</button>`
+      : `<button class="gs empty" data-act="goal" data-i="${i}" ${L}><span class="n">${i + 1}</span><span style="flex:1">${i ? `Who scores goal ${i + 1}?` : 'Who scores first?'}</span>${fb(i)}</button>`).join('')
+      + '<p class="bnote">Goal 1 is your first scorer. Think someone scores twice? Pick him for two goals. Scorers are optional: leave a goal empty if you\'re not sure, it just won\'t earn points.</p>';
+  }
+  $('goals').innerHTML = h;
+  $('motmSlot').innerHTML = state.motm
+    ? `<button class="gs" data-act="motm" ${L}><span class="star" aria-hidden="true">★</span><b>${esc(state.motm)}</b><span class="x">${L ? '' : 'change'}</span></button>`
+    : `<button class="gs empty" data-act="motm" ${L}><span class="n">★</span><span>Who's the Player of the Match?</span></button>`;
+}
+const pickRow = (act, p, extra, i) => `<button class="opt" data-act="${act}" data-name="${esc(p.name)}" ${i != null ? `data-i="${i}"` : ''}><span>${esc(p.name)}</span><small>${extra}</small></button>`;
+function goalSheet(i) {
+  syncGoals();
+  const c = counts(), cur = state.goals[i], SC = SQUAD.filter(p => ok(p) && p.pos !== 'GK').sort((a, b) => threat(b) - threat(a));
+  const row = p => pickRow('setgoal', p, (c[p.name] ? `<b style="color:var(--red)">${c[p.name]} in your picks</b> · ` : '') + (p.status === 'd' ? '<b style="color:#b07d00">doubt</b> · ' : '') + `G ${p.g} · xG ${p.xg.toFixed(2)}`, i);
+  openSheet(i ? `Who scores Arsenal goal ${i + 1}?` : "Who scores Arsenal's first goal?", i ? 'Likeliest scorers first. You can pick the same player again for another goal.' : 'This is your first goalscorer pick, worth 1 point. Likeliest scorers first.',
+    SC.slice(0, 6).map(row).join('') + `<details><summary>Show everyone</summary>${SC.slice(6).map(row).join('')}</details>`
+    + (cur ? `<button class="opt danger" data-act="setgoal" data-name="" data-i="${i}"><span>Clear goal ${i + 1}</span></button>` : ''));
+}
+function motmSheet() {
+  const MO = SQUAD.filter(ok).sort((a, b) => (avgRate(b.name) ?? 0) - (avgRate(a.name) ?? 0));
+  const row = p => pickRow('setmotm', p, `${p.pos} · ` + star(avgRate(p.name)));
+  openSheet("Who's the Player of the Match?", 'The official Premier League Player of the Match. Players with the best ★ ratings show first.',
+    MO.slice(0, 6).map(row).join('') + `<details><summary>Show everyone</summary>${MO.slice(6).map(row).join('')}</details>`);
+}
+function lockBtn() {
+  const b = $('lockIn'); if (!b) return;
+  b.disabled = frozen(); b.classList.toggle('done', !!state.saved);
+  b.textContent = locked() && !state.saved ? 'Picks are locked' : state.saved ? '✓ Picks locked in' : state.online ? 'Update my picks' : 'Lock in my picks';
+}
+const pickText = () => `My XI v ${M.arsenalHome ? M.away : M.home} (${shapeName()}): ${slots().map((s, i) => `${s[1]} ${state.xi[i]}`).join(', ')}. Prediction: ${M.home} ${state.sH}–${state.sA} ${M.away}. First scorer: ${firstText()}. Scorers: ${scorerList()}. Player of the Match: ${state.motm || 'not picked'}. #AZMMRedProphet @arsenalizmm`;
+// Instagram doesn't let websites post or DM for you: copy the picks, then open a chat with @arsenalizmm.
+function sendDM() {
+  track('dm');
+  const go = () => { const a = document.createElement('a'); a.href = 'https://ig.me/m/arsenalizmm'; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); };
+  if (navigator.clipboard) navigator.clipboard.writeText(pickText()).then(() => { toast('Your picks are copied. Paste them in the chat.'); go(); }, go); else go();
+}
+
+// ---------- Locked-in celebration with stardust ----------
+let dustRAF = 0;
+function celebrate() {
+  const c = $('cele');
+  $('celeKick').textContent = `Red Prophet · ${M.home} v ${M.away}`;
+  $('celeLead').textContent = fan ? `Saved as ${fan.username}. Now let the boys deliver.` : 'Your call is sealed. Now let the boys deliver.';
+  const rows = [
+    ['Your XI', `${state.xi.filter(Boolean).length} players · ${shapeName()}`, ''],
+    ['Your score', `${M.home} ${state.sH} – ${state.sA} ${M.away}`, 'big'],
+    ['First scorer', firstText(), ''],
+    ['Player of the Match', state.motm, '']
+  ];
+  $('celeRows').innerHTML = rows.map(([k, v, cls], i) => `<div class="row2 ${cls}" style="transition-delay:${.55 + i * .18}s"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+  c.classList.remove('show'); c.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('show')));
+  c.querySelector('.gold').focus({preventScroll: true});
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) stardust($('dust'));
+}
+function stardust(cv) {
+  cancelAnimationFrame(dustRAF);
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cols = ['#ffd54a', '#fff3b0', '#ffffff', '#ff4d55', '#ffb703'], P = [], cx = W / 2, cy = H / 2;
+  for (let i = 0; i < 140; i++) { const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 7; P.push({x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, r: 1 + Math.random() * 3, c: cols[i % cols.length], life: 1, d: .006 + Math.random() * .01, star: Math.random() < .35, tw: Math.random() * 6}); }
+  const fall = () => ({x: Math.random() * W, y: -10, vx: (Math.random() - .5) * .4, vy: .5 + Math.random() * 1.2, r: .8 + Math.random() * 2.2, c: cols[(Math.random() * cols.length) | 0], life: 1, d: .002 + Math.random() * .003, star: Math.random() < .5, tw: Math.random() * 6});
+  for (let i = 0; i < 40; i++) { const f = fall(); f.y = Math.random() * H; P.push(f); }
+  const t0 = performance.now();
+  const draw = now => {
+    const t = (now - t0) / 1000; g.clearRect(0, 0, W, H);
+    if (t < 9 && Math.random() < .6) P.push(fall());
+    for (let i = P.length - 1; i >= 0; i--) {
+      const p = P[i]; p.x += p.vx; p.y += p.vy; p.vx *= .985; p.vy = p.vy * .985 + .045; p.life -= p.d; p.tw += .15;
+      if (p.life <= 0 || p.y > H + 20) { P.splice(i, 1); continue; }
+      g.globalAlpha = Math.max(0, p.life) * (.6 + .4 * Math.sin(p.tw)); g.fillStyle = p.c; g.shadowColor = p.c; g.shadowBlur = 8;
+      if (p.star) { const s = p.r * 2.6; g.beginPath(); g.moveTo(p.x, p.y - s); g.quadraticCurveTo(p.x, p.y, p.x + s, p.y); g.quadraticCurveTo(p.x, p.y, p.x, p.y + s); g.quadraticCurveTo(p.x, p.y, p.x - s, p.y); g.quadraticCurveTo(p.x, p.y, p.x, p.y - s); g.fill(); }
+      else { g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
+    }
+    g.globalAlpha = 1; g.shadowBlur = 0;
+    if (!$('cele').hidden && (t < 12 || P.length)) dustRAF = requestAnimationFrame(draw);
+  };
+  dustRAF = requestAnimationFrame(draw);
+}
+function closeCele() {
+  const c = $('cele'); c.classList.remove('show');
+  setTimeout(() => { c.hidden = true; cancelAnimationFrame(dustRAF); $('result').scrollIntoView({behavior: 'smooth', block: 'start'}); }, 350);
+}
+
 // ---------- The Prophets' Verdict (what everyone picked; revealed when picks lock) ----------
 let V = null;
 const vPreview = () => { try { return new URLSearchParams(location.search).get('verdict') === 'preview' && sessionStorage.getItem('rp-admin'); } catch (e) { return false; } };
@@ -752,6 +964,7 @@ function drawVerdict() {
       <h3>Arsenal result</h3><div class="vsplit"><span style="width:${R.win}%"></span><span style="width:${R.draw}%"></span><span style="width:${R.loss}%"></span></div>
       <div class="vkey"><span>Win <b>${R.win}%</b></span><span>Draw <b>${R.draw}%</b></span><span>Loss <b>${R.loss}%</b></span></div>
       <h3>First Arsenal scorer</h3>${rowsOf(V.scorers, scorerText)}
+      ${V.motm && V.motm.length ? `<h3>Player of the Match</h3>${rowsOf(V.motm, k => k)}` : ''}
       <button class="sharebtn" data-share="verdict">Share the verdict as a story</button>
     </div></div>`;
 }
@@ -779,7 +992,7 @@ function drawLeaderboard() {
 let ME = null;
 const PARTS = [
   ['starters', n => `${n} correct starter${n === 1 ? '' : 's'}`], ['exact', () => 'Exact score'], ['result', () => 'Correct result'],
-  ['firstScorer', () => 'First scorer'], ['bench', n => `${n} sub${n === 1 ? '' : 's'} came on`], ['goals', () => 'Goals'],
+  ['firstScorer', () => 'First scorer'], ['scorers', n => `${n} goal${n === 1 ? '' : 's'} called`], ['motm', () => 'Player of the Match'], ['bench', n => `${n} sub${n === 1 ? '' : 's'} came on`], ['goals', () => 'Goals'],
   ['assists', () => 'Assists'], ['cleanSheets', () => 'Clean sheets'], ['stars', () => '★ ratings'],
 ];
 const partsOf = b => PARTS.filter(([k]) => b[k] > 0).map(([k, label]) => [label(b[k]), b[k]]);
@@ -852,9 +1065,12 @@ async function makeStory(kind) {
     const away = M.arsenalHome ? M.away : M.home;
     ctx.font = `600 46px ${SANS}`; ctx.fillText(`${M.home} v ${M.away}`, 540, 720);
     ctx.font = `500 34px ${SANS}`; ctx.globalAlpha = .9; ctx.fillText(when(KO), 540, 775); ctx.globalAlpha = 1;
-    ctx.font = `700 200px ${COND}`; ctx.fillText(`${state.sH} – ${state.sA}`, 540, 990);
-    ctx.font = `600 40px ${SANS}`; ctx.fillText(`First scorer: ${state.scorer === 'none' ? 'No Arsenal goal' : state.scorer}`, 540, 1065);
-    const f = slots(); let y = 1140;
+    ctx.font = `700 200px ${COND}`; ctx.fillText(`${state.sH} – ${state.sA}`, 540, 975);
+    ctx.font = `600 40px ${SANS}`; ctx.fillText(`First scorer: ${firstText()}`, 540, 1045);
+    ctx.font = `500 34px ${SANS}`; ctx.globalAlpha = .92;
+    if (arsGoals() > 0) ctx.fillText(`Scorers: ${scorerList()}`, 540, 1097);
+    ctx.fillText(`★ Player of the Match: ${state.motm || 'not picked'}`, 540, arsGoals() > 0 ? 1147 : 1097); ctx.globalAlpha = 1;
+    const f = slots(); let y = 1200;
     for (const line of ['FWD', 'MID', 'DEF', 'GK']) { const names = f.map((s, i) => s[0] === line && state.xi[i] ? [s[3], state.xi[i]] : null).filter(Boolean).sort((a, b) => a[0] - b[0]).map(x => x[1]); if (names.length) { row(ctx, names, y, `700 38px ${COND}`); y += 82; } }
     ctx.fillStyle = '#fff'; ctx.font = `500 32px ${SANS}`; ctx.globalAlpha = .85; ctx.fillText(`${shapeName()} · v ${away}`, 540, y + 30); ctx.globalAlpha = 1;
   }
@@ -887,6 +1103,10 @@ async function loadCount() {
 document.addEventListener('click', e => {
   if (justDragged) return;
   const t = e.target.closest('button');
+  if (t && t.dataset.act === 'celeclose') return closeCele();
+  if (t && t.dataset.act === 'celestory') return shareStory('pick', t);
+  if (t && t.dataset.act === 'dm') return sendDM();
+  if (t && state.saved && !locked() && (t.id === 'resetShape' || t.id === 'lastXI' || t.id === 'clear' || t.dataset.form || t.classList.contains('slot') || t.classList.contains('p') || t.classList.contains('gs'))) return toast('Your picks are locked in. Tap “Edit my picks” to change them.');
   if (t && t.id === 'resetShape') { state.custom = {}; save(); return render(); }
   if (t && t.id === 'lastXI') return useLastXI();
   if (t && t.dataset.act === 'join') return joinName();
@@ -896,6 +1116,10 @@ document.addEventListener('click', e => {
   if (act === 'uname') { const u = $('uname').value.replace(/\s+/g, ' ').trim(); if ([...u].length < 2 || [...u].length > 20) { $('unameErr').textContent = 'Use 2–20 characters. Any language is fine.'; return; } return sendPicks(u, null); }
   if (act === 'yes' && pending) { const [n, a, i] = pending; closeSheet(); return place(n, a, Number(i)); }
   if (act === 'put') return askPlace(t.dataset.name, t.dataset.area, Number(t.dataset.i));
+  if (act === 'goal') return frozen() ? null : goalSheet(Number(t.dataset.i));
+  if (act === 'motm') return frozen() ? null : motmSheet();
+  if (act === 'setgoal') { syncGoals(); state.goals[Number(t.dataset.i)] = t.dataset.name || null; state.saved = null; save(); closeSheet(); renderBoard(); return showResult(); }
+  if (act === 'setmotm') { state.motm = t.dataset.name; state.saved = null; save(); closeSheet(); renderBoard(); return showResult(); }
   if (act === 'remove') { const w = where(t.dataset.name); if (w) state[w[0]][w[1]] = null; state.saved = null; save(); closeSheet(); return render(); }
   if (t.dataset.form && !locked()) { state.form = t.dataset.form; state.custom = {}; state.saved = null; save(); return render(); }
   if (t.dataset.pos) { filter = t.dataset.pos; return render(); }
@@ -905,22 +1129,18 @@ document.addEventListener('click', e => {
   if (t.id === 'clear') { state.xi = Array(11).fill(null); state.bench = Array(9).fill(null); state.saved = null; save(); return render(); }
   if (t.id === 'lockIn') return lockIn();
   if (t.id === 'edit') { state.saved = null; save(); render(); return $('pitch').scrollIntoView({behavior:'smooth'}); }
-  if (t.id === 'copy') {
-    const txt = `My XI v ${M.arsenalHome ? M.away : M.home} (${shapeName()}): ${slots().map((s, i) => `${s[1]} ${state.xi[i]}`).join(', ')}. Bench: ${state.bench.filter(Boolean).join(', ')}. Prediction: ${M.home} ${state.sH}–${state.sA} ${M.away}, first scorer ${state.scorer === 'none' ? 'none' : state.scorer}. #AZMMRedProphet @arsenalizmm`;
-    navigator.clipboard.writeText(txt).then(() => t.textContent = 'Copied', () => t.textContent = 'Copy blocked here');
-    return;
-  }
+  if (t.id === 'copy') { navigator.clipboard.writeText(pickText()).then(() => t.textContent = 'Copied ✓', () => t.textContent = 'Copy blocked here'); return; }
   if (locked()) return;
   if (t.classList.contains('p')) { if (!t.classList.contains('out')) playerMenu(t.dataset.name); return; }
   if (t.classList.contains('slot')) { const n = state[t.dataset.area][Number(t.dataset.i)]; return n ? playerMenu(n) : slotMenu(t.dataset.area, Number(t.dataset.i)); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheetBg').hidden) closeSheet(); if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'uname') { e.preventDefault(); document.querySelector('[data-act=uname]').click(); } if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'wname') { e.preventDefault(); joinName(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('cele').hidden) return closeCele(); if (e.key === 'Escape' && !$('sheetBg').hidden) closeSheet(); if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'uname') { e.preventDefault(); document.querySelector('[data-act=uname]').click(); } if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'wname') { e.preventDefault(); joinName(); } });
 document.addEventListener('dragstart', e => { const n = e.target.closest('[data-name][draggable=true]'); if (n) e.dataTransfer.setData('text/plain', n.dataset.name); });
 // Drag a shirt on the pitch to fine-tune his spot (the keeper stays put).
 let drag = null, justDragged = false;
 document.addEventListener('pointerdown', e => {
   const el = e.target.closest('#pitch .slot.shirt');
-  if (!el || el.classList.contains('gk') || locked() || e.button > 0) return;
+  if (!el || el.classList.contains('gk') || frozen() || e.button > 0) return;
   drag = {el, i: Number(el.dataset.i), sx: e.clientX, sy: e.clientY, r: $('pitch').getBoundingClientRect(), moved: false};
   try { el.setPointerCapture(e.pointerId); } catch (err) {}
 });
@@ -952,8 +1172,8 @@ document.addEventListener('pointercancel', endDrag);
 document.addEventListener('dragover', e => { const s = e.target.closest('.slot'); if (s && !locked()) { e.preventDefault(); s.classList.add('target'); } });
 document.addEventListener('dragleave', e => { const s = e.target.closest('.slot'); if (s) s.classList.remove('target'); });
 document.addEventListener('drop', e => { const s = e.target.closest('.slot'); if (!s) return; e.preventDefault(); s.classList.remove('target'); askPlace(e.dataTransfer.getData('text/plain'), s.dataset.area, Number(s.dataset.i)); });
-['sH','sA'].forEach(id => $(id).addEventListener('input', () => { state[id] = $(id).value; state.saved = null; save(); showResult(); }));
-$('scorer').addEventListener('change', () => { state.scorer = $('scorer').value; state.saved = null; save(); showResult(); });
+['sH','sA'].forEach(id => $(id).addEventListener('input', () => { if (frozen()) return; state[id] = $(id).value; state.saved = null; save(); renderBoard(); showResult(); }));
+$('cele').addEventListener('click', e => { if (e.target === $('cele')) closeCele(); });
 
 // Dates like "Sun 13 Dec, 16:00", shown in each fan's own time zone.
 const hhmm = t => new Date(t).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', hour12:false});
@@ -972,11 +1192,17 @@ function start(d) {
   LAST = d.lastMatch || null;
   M = d.match; SQUAD = d.players.map(p => POS_FIX[p.name] ? {...p, pos: POS_FIX[p.name][0], alt: POS_FIX[p.name][1]} : p); KO = Date.parse(M.kickoff); LOCK = KO - 75 * 60 * 1000; KEY = 'rp-' + M.id;
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.xi) state = Object.assign(fresh(), s); } catch (e) {}
+  if (!Array.isArray(state.goals)) state.goals = [];
+  state.bench = Array(9).fill(null);   // the bench is gone: free any old bench picks
+  if (state.saved && !state.motm) {   // saved before the new picks existed: reopen so they can add scorers + Player of the Match
+    if (state.scorer && state.scorer !== 'none' && !state.goals[0]) state.goals[0] = state.scorer;
+    state.saved = null; state.needsUpdate = true; save();
+  }
   $('matchName').innerHTML = `${esc(M.home)}<i>v</i>${esc(M.away)}`; $('comp').textContent = M.competition || 'Premier League';
   $('ko').textContent = when(KO); $('updated').textContent = when(d.updated);
   $('homeLbl').textContent = M.home; $('awayLbl').textContent = M.away;
   wasLocked = locked(); render(); tick(); setInterval(tick, 1000); loadCount(); loadLeaderboard(); loadMe(); loadVerdict();
-  if (state.saved) $('lockIn').textContent = 'Update my picks';
+  if (state.needsUpdate && !locked()) $('err').textContent = 'New: pick who scores each Arsenal goal and your Player of the Match, then lock in again.';
   track('open');
   let welcomed = false; try { welcomed = !!localStorage.getItem('rp-welcomed'); } catch (e) {}
   // The welcome pop-up made 9 in 10 visitors leave (Dec 2026 data), so fans now land straight on the game
