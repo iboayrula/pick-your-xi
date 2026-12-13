@@ -40,9 +40,13 @@ def next_arsenal_match(boot):
     teams = {t["id"]: t for t in boot["teams"]}
     arsenal = next(t for t in boot["teams"] if t["short_name"] == "ARS")
     now = datetime.now(timezone.utc).isoformat()
+    # Use the full fixture list. "fixtures/?future=1" only covers gameweeks after the current one,
+    # so once a gameweek's FPL deadline passed (e.g. Saturday 11:00), a Sunday match in that same
+    # gameweek vanished and the app jumped to the following match a day early (Dec 2026 bug).
     upcoming = [
-        f for f in get("fixtures/?future=1")
+        f for f in get("fixtures/")
         if arsenal["id"] in (f["team_h"], f["team_a"]) and f["kickoff_time"] and f["kickoff_time"] > now
+        and not f.get("started") and not f.get("finished")
     ]
     if not upcoming:
         raise SystemExit("No upcoming Arsenal match found in the FPL data.")
