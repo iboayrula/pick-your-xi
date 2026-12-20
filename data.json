@@ -1,13 +1,13 @@
 {
- "updated": "2026-12-20T10:47:14+00:00",
+ "updated": "2026-12-20T19:19:57+00:00",
  "match": {
-  "id": 151,
-  "home": "Arsenal",
-  "away": "Man Utd",
-  "homeShort": "ARS",
-  "awayShort": "MUN",
-  "kickoff": "2026-12-20T16:30:00Z",
-  "arsenalHome": true,
+  "id": 163,
+  "home": "Crystal Palace",
+  "away": "Arsenal",
+  "homeShort": "CRY",
+  "awayShort": "ARS",
+  "kickoff": "2026-12-27T19:00:00Z",
+  "arsenalHome": false,
   "competition": "Premier League"
  },
  "players": [
@@ -18,19 +18,10 @@
    "g": 0,
    "a": 0,
    "xg": 0.0,
-   "form": 1.7,
+   "form": 2.0,
    "news": "",
-   "minutes": 1329,
+   "minutes": 1419,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     90,
-     0,
-     0,
-     0,
-     13
-    ],
     [
      "@TOT",
      "1-1",
@@ -48,6 +39,15 @@
      0,
      0,
      8
+    ],
+    [
+     "MUN",
+     "3-2",
+     90,
+     0,
+     0,
+     0,
+     13
     ]
    ]
   },
@@ -63,15 +63,6 @@
    "minutes": 20,
    "hist": [
     [
-     "@BRE",
-     "1-1",
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    [
      "@TOT",
      "1-1",
      0,
@@ -83,6 +74,15 @@
     [
      "BOU",
      "4-1",
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     "MUN",
+     "3-2",
      0,
      0,
      0,
@@ -103,15 +103,6 @@
    "minutes": 0,
    "hist": [
     [
-     "@BRE",
-     "1-1",
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    [
      "@TOT",
      "1-1",
      0,
@@ -128,6 +119,15 @@
      0,
      0,
      0
+    ],
+    [
+     "MUN",
+     "3-2",
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    ]
   },
@@ -136,21 +136,12 @@
    "pos": "DEF",
    "status": "a",
    "g": 2,
-   "a": 0,
+   "a": 1,
    "xg": 2.07,
-   "form": 2.7,
+   "form": 3.2,
    "news": "",
-   "minutes": 1350,
+   "minutes": 1440,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     90,
-     0,
-     0,
-     0,
-     16
-    ],
     [
      "@TOT",
      "1-1",
@@ -168,46 +159,15 @@
      0,
      0,
      10
-    ]
-   ]
-  },
-  {
-   "name": "Calafiori",
-   "pos": "DEF",
-   "status": "a",
-   "g": 1,
-   "a": 3,
-   "xg": 1.26,
-   "form": 1.3,
-   "news": "",
-   "minutes": 1032,
-   "hist": [
-    [
-     "@BRE",
-     "1-1",
-     0,
-     0,
-     0,
-     0,
-     0
     ],
     [
-     "@TOT",
-     "1-1",
-     60,
-     0,
-     0,
-     0,
-     4
-    ],
-    [
-     "BOU",
-     "4-1",
-     70,
+     "MUN",
+     "3-2",
+     90,
      0,
      1,
      0,
-     16
+     10
     ]
    ]
   },
@@ -217,20 +177,11 @@
    "status": "a",
    "g": 1,
    "a": 0,
-   "xg": 0.64,
-   "form": 0.8,
+   "xg": 0.65,
+   "form": 1.0,
    "news": "",
-   "minutes": 1001,
+   "minutes": 1091,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
     [
      "@TOT",
      "1-1",
@@ -248,6 +199,55 @@
      0,
      0,
      0
+    ],
+    [
+     "MUN",
+     "3-2",
+     90,
+     0,
+     0,
+     0,
+     8
+    ]
+   ]
+  },
+  {
+   "name": "Calafiori",
+   "pos": "DEF",
+   "status": "a",
+   "g": 1,
+   "a": 3,
+   "xg": 1.26,
+   "form": 1.3,
+   "news": "",
+   "minutes": 1032,
+   "hist": [
+    [
+     "@TOT",
+     "1-1",
+     60,
+     0,
+     0,
+     0,
+     4
+    ],
+    [
+     "BOU",
+     "4-1",
+     70,
+     0,
+     1,
+     0,
+     16
+    ],
+    [
+     "MUN",
+     "3-2",
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    ]
   },
@@ -256,21 +256,12 @@
    "pos": "DEF",
    "status": "a",
    "g": 0,
-   "a": 3,
+   "a": 5,
    "xg": 0.18,
-   "form": 1.7,
+   "form": 3.0,
    "news": "",
-   "minutes": 682,
+   "minutes": 756,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     60,
-     0,
-     0,
-     1,
-     30
-    ],
     [
      "@TOT",
      "1-1",
@@ -288,6 +279,15 @@
      0,
      0,
      12
+    ],
+    [
+     "MUN",
+     "3-2",
+     74,
+     0,
+     2,
+     0,
+     29
     ]
    ]
   },
@@ -298,19 +298,10 @@
    "g": 1,
    "a": 0,
    "xg": 0.67,
-   "form": 1.7,
+   "form": 1.8,
    "news": "",
-   "minutes": 634,
+   "minutes": 649,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     29,
-     0,
-     0,
-     0,
-     0
-    ],
     [
      "@TOT",
      "1-1",
@@ -328,6 +319,15 @@
      0,
      0,
      0
+    ],
+    [
+     "MUN",
+     "3-2",
+     15,
+     0,
+     0,
+     0,
+     4
     ]
    ]
   },
@@ -335,22 +335,13 @@
    "name": "Hincapie",
    "pos": "DEF",
    "status": "a",
-   "g": 0,
+   "g": 1,
    "a": 0,
-   "xg": 0.02,
-   "form": 0.8,
+   "xg": 0.16,
+   "form": 2.0,
    "news": "",
-   "minutes": 250,
+   "minutes": 340,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     90,
-     0,
-     0,
-     0,
-     7
-    ],
     [
      "@TOT",
      "1-1",
@@ -368,6 +359,15 @@
      0,
      0,
      5
+    ],
+    [
+     "MUN",
+     "3-2",
+     90,
+     1,
+     0,
+     0,
+     24
     ]
    ]
   },
@@ -382,15 +382,6 @@
    "news": "",
    "minutes": 180,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     90,
-     0,
-     0,
-     0,
-     11
-    ],
     [
      "@TOT",
      "1-1",
@@ -408,6 +399,15 @@
      0,
      0,
      12
+    ],
+    [
+     "MUN",
+     "3-2",
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    ]
   },
@@ -422,15 +422,6 @@
    "news": "",
    "minutes": 168,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
     [
      "@TOT",
      "1-1",
@@ -448,6 +439,15 @@
      0,
      0,
      0
+    ],
+    [
+     "MUN",
+     "3-2",
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    ]
   },
@@ -458,19 +458,10 @@
    "g": 5,
    "a": 1,
    "xg": 3.71,
-   "form": 4.2,
+   "form": 4.5,
    "news": "",
-   "minutes": 1211,
+   "minutes": 1293,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     90,
-     0,
-     0,
-     0,
-     17
-    ],
     [
      "@TOT",
      "1-1",
@@ -488,6 +479,15 @@
      0,
      0,
      61
+    ],
+    [
+     "MUN",
+     "3-2",
+     82,
+     0,
+     0,
+     0,
+     15
     ]
    ]
   },
@@ -498,19 +498,10 @@
    "g": 0,
    "a": 6,
    "xg": 0.61,
-   "form": 2.2,
+   "form": 2.8,
    "news": "",
-   "minutes": 1121,
+   "minutes": 1211,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     29,
-     0,
-     0,
-     0,
-     3
-    ],
     [
      "@TOT",
      "1-1",
@@ -528,6 +519,15 @@
      0,
      0,
      26
+    ],
+    [
+     "MUN",
+     "3-2",
+     90,
+     0,
+     0,
+     0,
+     15
     ]
    ]
   },
@@ -537,20 +537,11 @@
    "status": "a",
    "g": 2,
    "a": 1,
-   "xg": 1.69,
-   "form": 2.8,
+   "xg": 1.87,
+   "form": 3.2,
    "news": "",
-   "minutes": 815,
+   "minutes": 889,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     78,
-     0,
-     0,
-     1,
-     14
-    ],
     [
      "@TOT",
      "1-1",
@@ -568,6 +559,15 @@
      0,
      0,
      6
+    ],
+    [
+     "MUN",
+     "3-2",
+     74,
+     0,
+     0,
+     0,
+     7
     ]
    ]
   },
@@ -577,20 +577,11 @@
    "status": "a",
    "g": 3,
    "a": 0,
-   "xg": 1.5,
-   "form": 3.0,
+   "xg": 1.56,
+   "form": 3.3,
    "news": "",
-   "minutes": 774,
+   "minutes": 856,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     60,
-     0,
-     0,
-     1,
-     14
-    ],
     [
      "@TOT",
      "1-1",
@@ -608,6 +599,15 @@
      0,
      0,
      35
+    ],
+    [
+     "MUN",
+     "3-2",
+     82,
+     0,
+     0,
+     0,
+     17
     ]
    ]
   },
@@ -615,22 +615,13 @@
    "name": "Tzolis",
    "pos": "MID",
    "status": "a",
-   "g": 0,
+   "g": 1,
    "a": 4,
-   "xg": 1.07,
-   "form": 2.0,
+   "xg": 1.12,
+   "form": 3.0,
    "news": "",
-   "minutes": 682,
+   "minutes": 772,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     11,
-     0,
-     0,
-     0,
-     2
-    ],
     [
      "@TOT",
      "1-1",
@@ -648,6 +639,15 @@
      2,
      0,
      34
+    ],
+    [
+     "MUN",
+     "3-2",
+     90,
+     1,
+     0,
+     0,
+     26
     ]
    ]
   },
@@ -662,15 +662,6 @@
    "news": "Thigh injury - Expected back 27 Dec",
    "minutes": 596,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
     [
      "@TOT",
      "1-1",
@@ -688,6 +679,15 @@
      0,
      0,
      0
+    ],
+    [
+     "MUN",
+     "3-2",
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    ]
   },
@@ -698,19 +698,10 @@
    "g": 2,
    "a": 1,
    "xg": 1.65,
-   "form": 4.2,
+   "form": 4.3,
    "news": "",
-   "minutes": 519,
+   "minutes": 534,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     90,
-     1,
-     0,
-     0,
-     28
-    ],
     [
      "@TOT",
      "1-1",
@@ -728,6 +719,15 @@
      0,
      0,
      7
+    ],
+    [
+     "MUN",
+     "3-2",
+     15,
+     0,
+     0,
+     0,
+     3
     ]
    ]
   },
@@ -742,15 +742,6 @@
    "news": "",
    "minutes": 501,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     11,
-     0,
-     0,
-     0,
-     3
-    ],
     [
      "@TOT",
      "1-1",
@@ -768,6 +759,15 @@
      0,
      0,
      3
+    ],
+    [
+     "MUN",
+     "3-2",
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    ]
   },
@@ -778,19 +778,10 @@
    "g": 0,
    "a": 1,
    "xg": 1.5,
-   "form": 1.3,
+   "form": 1.5,
    "news": "",
-   "minutes": 366,
+   "minutes": 373,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     78,
-     0,
-     0,
-     1,
-     13
-    ],
     [
      "@TOT",
      "1-1",
@@ -808,29 +799,29 @@
      0,
      0,
      0
+    ],
+    [
+     "MUN",
+     "3-2",
+     7,
+     0,
+     0,
+     0,
+     4
     ]
    ]
   },
   {
    "name": "Zubimendi",
    "pos": "MID",
-   "status": "d",
+   "status": "a",
    "g": 0,
    "a": 0,
    "xg": 0.21,
-   "form": 0.0,
-   "news": "Hamstring injury - 75% chance of playing",
-   "minutes": 100,
+   "form": 0.2,
+   "news": "",
+   "minutes": 107,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
     [
      "@TOT",
      "1-1",
@@ -848,6 +839,15 @@
      0,
      0,
      0
+    ],
+    [
+     "MUN",
+     "3-2",
+     7,
+     0,
+     0,
+     0,
+     3
     ]
    ]
   },
@@ -862,15 +862,6 @@
    "news": "",
    "minutes": 67,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
     [
      "@TOT",
      "1-1",
@@ -888,6 +879,15 @@
      0,
      0,
      4
+    ],
+    [
+     "MUN",
+     "3-2",
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    ]
   },
@@ -895,22 +895,13 @@
    "name": "Havertz",
    "pos": "FWD",
    "status": "a",
-   "g": 5,
+   "g": 6,
    "a": 1,
-   "xg": 4.31,
-   "form": 3.7,
+   "xg": 4.95,
+   "form": 5.0,
    "news": "",
-   "minutes": 1057,
+   "minutes": 1147,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     5,
-     0,
-     0,
-     0,
-     4
-    ],
     [
      "@TOT",
      "1-1",
@@ -928,6 +919,15 @@
      0,
      0,
      23
+    ],
+    [
+     "MUN",
+     "3-2",
+     90,
+     1,
+     0,
+     0,
+     38
     ]
    ]
   },
@@ -942,15 +942,6 @@
    "news": "",
    "minutes": 334,
    "hist": [
-    [
-     "@BRE",
-     "1-1",
-     84,
-     0,
-     0,
-     1,
-     17
-    ],
     [
      "@TOT",
      "1-1",
@@ -968,19 +959,28 @@
      0,
      0,
      2
+    ],
+    [
+     "MUN",
+     "3-2",
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    ]
   }
  ],
  "lastMatch": {
-  "id": 141,
+  "id": 151,
   "home": "Arsenal",
-  "away": "Bournemouth",
-  "homeGoals": 4,
-  "awayGoals": 1,
+  "away": "Man Utd",
+  "homeGoals": 3,
+  "awayGoals": 2,
   "arsenalHome": true,
-  "kickoff": "2026-12-13T14:00:00Z",
-  "finished": true,
+  "kickoff": "2026-12-20T16:30:00Z",
+  "finished": false,
   "players": [
    {
     "name": "Raya",
@@ -989,7 +989,7 @@
     "minutes": 90,
     "goals": 0,
     "assists": 0,
-    "bps": 8
+    "bps": 13
    },
    {
     "name": "Gabriel",
@@ -997,53 +997,35 @@
     "starts": 1,
     "minutes": 90,
     "goals": 0,
-    "assists": 0,
+    "assists": 1,
     "bps": 10
    },
    {
-    "name": "Saliba",
+    "name": "J.Timber",
     "pos": "DEF",
-    "starts": 1,
-    "minutes": 90,
-    "goals": 0,
-    "assists": 0,
-    "bps": 12
-   },
-   {
-    "name": "Lewis-Skelly",
-    "pos": "MID",
     "starts": 0,
-    "minutes": 1,
+    "minutes": 15,
     "goals": 0,
     "assists": 0,
-    "bps": 3
-   },
-   {
-    "name": "Calafiori",
-    "pos": "DEF",
-    "starts": 1,
-    "minutes": 70,
-    "goals": 0,
-    "assists": 1,
-    "bps": 16
+    "bps": 4
    },
    {
     "name": "Hincapie",
     "pos": "DEF",
-    "starts": 0,
-    "minutes": 19,
-    "goals": 0,
+    "starts": 1,
+    "minutes": 90,
+    "goals": 1,
     "assists": 0,
-    "bps": 5
+    "bps": 24
    },
    {
     "name": "White",
     "pos": "DEF",
     "starts": 1,
-    "minutes": 90,
+    "minutes": 74,
     "goals": 0,
-    "assists": 0,
-    "bps": 12
+    "assists": 2,
+    "bps": 29
    },
    {
     "name": "Rice",
@@ -1052,79 +1034,88 @@
     "minutes": 90,
     "goals": 0,
     "assists": 0,
-    "bps": 26
+    "bps": 15
    },
    {
     "name": "Eze",
     "pos": "MID",
     "starts": 0,
-    "minutes": 8,
+    "minutes": 15,
     "goals": 0,
     "assists": 0,
-    "bps": 7
+    "bps": 3
    },
    {
     "name": "Ødegaard",
     "pos": "MID",
     "starts": 1,
-    "minutes": 90,
-    "goals": 2,
+    "minutes": 82,
+    "goals": 0,
     "assists": 0,
-    "bps": 61
+    "bps": 15
    },
    {
     "name": "Madueke",
     "pos": "MID",
     "starts": 1,
-    "minutes": 71,
+    "minutes": 74,
     "goals": 0,
     "assists": 0,
-    "bps": 6
+    "bps": 7
    },
    {
-    "name": "Dowman",
+    "name": "Merino",
     "pos": "MID",
     "starts": 0,
-    "minutes": 18,
+    "minutes": 7,
     "goals": 0,
     "assists": 0,
     "bps": 4
    },
    {
-    "name": "Gyökeres",
-    "pos": "FWD",
+    "name": "Zubimendi",
+    "pos": "MID",
     "starts": 0,
-    "minutes": 8,
+    "minutes": 7,
     "goals": 0,
     "assists": 0,
-    "bps": 2
+    "bps": 3
    },
    {
     "name": "Havertz",
     "pos": "FWD",
     "starts": 1,
-    "minutes": 81,
+    "minutes": 90,
     "goals": 1,
     "assists": 0,
-    "bps": 23
+    "bps": 38
+   },
+   {
+    "name": "Konsa",
+    "pos": "DEF",
+    "starts": 1,
+    "minutes": 90,
+    "goals": 0,
+    "assists": 0,
+    "bps": 8
    },
    {
     "name": "Bruno G.",
     "pos": "MID",
     "starts": 1,
-    "minutes": 89,
-    "goals": 1,
+    "minutes": 82,
+    "goals": 0,
     "assists": 0,
-    "bps": 35
+    "bps": 17
    },
    {
     "name": "Tzolis",
     "pos": "MID",
     "starts": 1,
-    "minutes": 81,
-    "goals": 0,
-    "assists": 2,
-    "bps": 34
+    "minutes": 90,
+    "goals": 1,
+    "assists": 0,
+    "bps": 26
    }
   ]
  }
