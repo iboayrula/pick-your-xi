@@ -84,8 +84,26 @@ async function adminAction(b, res) {
     await db(`transfer_players?id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: { ...fields, updated_at: new Date().toISOString() } });
   };
   switch (b.action) {
-    case 'list':
-      return res.status(200).json({ window: WINDOW, players: await cards({ includeHidden: true }) });
+    case 'list': {
+      // Who voted: Prophet names for fans who have one, a count for phones without a name
+      const players = await cards({ includeHidden: true });
+      const named = await db('transfer_votes?select=fan_id,player_id,sign,updated_at&order=updated_at.desc&limit=200000');
+      const anon = await anonVotes('select=vid,player_id,sign&limit=200000');
+      const ids = [...new Set(named.map(v => v.fan_id))];
+      const names = new Map();
+      for (let k = 0; k < ids.length; k += 150) {
+        for (const f of await db(`fans?id=in.(${ids.slice(k, k + 150).join(',')})&select=id,username`)) names.set(f.id, f.username);
+      }
+      for (const p of players) {
+        const mineNamed = named.filter(v => v.player_id === p.id);
+        p.signedBy = mineNamed.filter(v => v.sign).map(v => names.get(v.fan_id) || '?');
+        p.passedBy = mineNamed.filter(v => !v.sign).map(v => names.get(v.fan_id) || '?');
+        const a = anon.filter(v => v.player_id === p.id);
+        p.anonSigns = a.filter(v => v.sign).length; p.anonPasses = a.length - p.anonSigns;
+      }
+      const totals = { named: ids.length, anon: new Set(anon.map(v => v.vid)).size };
+      return res.status(200).json({ window: WINDOW, players, totals });
+    }
     case 'save': {
       const p = b.player || {};
       const row = {
