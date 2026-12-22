@@ -81,7 +81,7 @@ button{cursor:pointer}
         <h1>RED PROPHET</h1>
       </div>
       <div class="tagline">Call the XI. Call the score. Prove you know.</div>
-      <a class="toplink" href="#leaderboard">Leaderboard</a><span style="opacity:.6;margin:0 10px">·</span><a class="toplink" href="#how-it-works">How it works &amp; scoring</a>
+      <a class="toplink" href="#leaderboard">Leaderboard</a><span style="opacity:.6;margin:0 10px">·</span><a class="toplink" href="#how-it-works">How it works &amp; scoring</a><span style="opacity:.6;margin:0 10px">·</span><a class="toplink" href="/transfers.html">✍️ Transfers</a>
     </div>
     <div class="next" aria-live="polite">
       <div class="lbl">Next match</div>
@@ -92,6 +92,7 @@ button{cursor:pointer}
     </div>
   </div>
 </header>
+<div class="wrap trtop"><a class="trbanner" href="/transfers.html"><span class="ic" aria-hidden="true">✍️</span><span class="tx"><span class="newpill">New</span><b>Who should Arsenal sign?</b><span>Swipe the January rumours. Sign him or pass.</span></span><span class="go2" aria-hidden="true">Vote →</span></a></div>
 
 <style>
 .perks{padding-top:18px}
@@ -126,9 +127,13 @@ button{cursor:pointer}
 .trbanner .tx{flex:1;min-width:0}
 .trbanner b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:22px;line-height:1.05;text-transform:uppercase}
 .trbanner span{font-size:13px;opacity:.9}
+.trtop{padding-top:16px}
+.trtop .trbanner{margin-top:0;animation:trglow 2.4s ease-in-out infinite}
+@keyframes trglow{0%,100%{box-shadow:0 0 0 2px #ffd54a,0 10px 26px rgba(0,0,0,.2)}50%{box-shadow:0 0 0 2px #ffd54a,0 0 26px 4px rgba(255,213,74,.55)}}
+@media (prefers-reduced-motion:reduce){.trtop .trbanner{animation:none}}
+.trbanner .newpill{display:inline-block;background:#ffd54a;color:#2a1d00;font:800 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-bottom:4px}
 .trbanner .go2{flex:none;font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:700;color:#ffd54a;white-space:nowrap}
 </style>
-<div class="wrap"><a class="trbanner" href="/transfers.html"><span class="ic" aria-hidden="true">✍️</span><span class="tx"><b>New: Who should Arsenal sign?</b><span>Swipe the January rumours. Sign him or pass.</span></span><span class="go2" aria-hidden="true">Vote →</span></a></div>
 
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;padding-top:24px;padding-bottom:12px;align-items:stretch}
