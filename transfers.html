@@ -251,7 +251,7 @@ function newCards() {
 }
 
 // Radar on the back of the card: six numbers 0-100 entered in the admin
-const RADAR = ['GOALS', 'ASSISTS', 'CHANCES', 'DRIBBLES', 'PROGRESSION', 'DEFENDING'];
+const RADAR = ['TOUCHES', 'SHOTS', 'GOALS', 'CHANCES', 'AERIALS', 'DEFENDING'];
 function radarSvg(vals) {
   const C = 150, R = 92, pt = (k, f) => { const a = -Math.PI / 2 + k * Math.PI / 3; return [C + Math.cos(a) * R * f, C + Math.sin(a) * R * f]; };
   const ring = f => RADAR.map((_, k) => pt(k, f).map(n => n.toFixed(1)).join(',')).join(' ');
