@@ -172,6 +172,7 @@ footer a{color:rgba(255,255,255,.75)}
   </div>
   <div class="newbar" id="newbar"></div>
 
+  <p class="empty" id="emptyMsg" hidden></p>
   <div id="deck">
     <div class="dots" id="dots" aria-hidden="true"></div>
     <div class="stage">
@@ -217,7 +218,10 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let fan = null; try { fan = JSON.parse(localStorage.getItem('rp-fan')); } catch (e) {}
-let P = [], mine = {}, editing = null, returning = null, i = 0, flipped = false, busy = false, pending = null, toastT = null, view = 'deck';
+// No name needed to vote: the phone's random id (shared with the match game) keeps one vote per player per phone
+let VID = ''; try { VID = localStorage.getItem('rp-vid') || ''; } catch (e) {}
+if (!/^[a-f0-9]{16,32}$/.test(VID)) { VID = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('rp-vid', VID); } catch (e) {} }
+let ready = false, P = [], mine = {}, editing = null, returning = null, i = 0, flipped = false, busy = false, pending = null, toastT = null, view = 'deck';
 const SEEN = 'rp-transfer-seen';
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2800); }
@@ -226,12 +230,13 @@ const decided = p => mine[p.id] !== undefined;
 const initials = n => n.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
 
 async function load() {
-  const headers = fan ? { 'x-fan-name': fan.username, 'x-fan-token': fan.token } : {};
+  const headers = { 'x-vid': VID };
+  if (fan && fan.username && fan.token) { headers['x-fan-name'] = encodeURIComponent(fan.username); headers['x-fan-token'] = fan.token; }
   const r = await fetch('/api/transfers', { headers, cache: 'no-store' });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || 'Could not load the cards');
   P = d.players || []; mine = d.mine || {};
-  if (fan && !d.me) { fan = null; mine = {}; try { localStorage.removeItem('rp-fan'); } catch (e) {} }
+  // (never deletes the saved name here: the match game looks after it)
   if (returning === null) returning = P.some(decided);
   if (d.window) $('win').textContent = d.window.name;
 }
@@ -270,8 +275,10 @@ function radarSvg(vals) {
 }
 
 function draw() {
+  if (!ready) return;   // taps before the cards have loaded do nothing
   statusLine(); newCards();
-  if (!P.length) { $('deck').innerHTML = '<p class="empty">New transfer cards are coming soon. Check back shortly 🔮</p>'; return; }
+  if (!P.length) { $('deck').hidden = true; $('emptyMsg').textContent = 'New transfer cards are coming soon. Check back shortly 🔮'; $('emptyMsg').hidden = false; return; }
+  $('emptyMsg').hidden = true; if (view === 'deck') $('deck').hidden = false;
   i = Math.max(0, Math.min(i, P.length - 1));
   const p = P[i];
   $('dots').innerHTML = P.map((x, k) => `<span class="${k === i ? 'cur' : x.status === 'done' ? 'done' : mine[x.id] === true ? 'yes' : mine[x.id] === false ? 'no' : ''}"></span>`).join('');
@@ -316,13 +323,12 @@ function nextUndecided(from) {
 async function vote(sign) {
   if (busy) return;
   const p = P[i];
-  if (!fan) { pending = sign; return askName(); }
   busy = true; document.querySelectorAll('#acts button').forEach(b => b.disabled = true);
   try {
-    const r = await fetch('/api/transfers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: fan.username, token: fan.token, playerId: p.id, sign }) });
+    const r = await fetch('/api/transfers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: fan ? fan.username : '', token: fan ? fan.token : '', vid: VID, playerId: p.id, sign }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) {
-      if (d.reset) { fan = null; try { localStorage.removeItem('rp-fan'); } catch (e) {} pending = sign; busy = false; return askName(d.error); }
+      if (d.needName) { pending = sign; busy = false; document.querySelectorAll('#acts button').forEach(b => b.disabled = false); return askName(); }
       throw new Error(d.error || 'Could not save your vote');
     }
     // update the counts on this phone straight away
@@ -480,8 +486,8 @@ $('card').addEventListener('click', e => { if (!('ontouchstart' in window)) { fl
     await load();
     const first = P.findIndex(p => p.status === 'rumour' && !decided(p));
     i = first >= 0 ? first : 0;
-    draw(); celebrate();
-  } catch (e) { $('statusLine').textContent = e.message; $('deck').innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+    ready = true; draw(); celebrate();
+  } catch (e) { $('deck').hidden = true; $('emptyMsg').textContent = `${e.message} Pull down to refresh.`; $('emptyMsg').hidden = false; }
 })();
 }
 </script>

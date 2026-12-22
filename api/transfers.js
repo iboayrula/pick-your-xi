@@ -36,10 +36,19 @@ async function fanId(username, token) {
   return found[0].id;
 }
 
+// Fans who haven't picked a Prophet name vote with their phone's random id (the same "rp-vid" the match game uses).
+const validVid = v => /^[a-f0-9]{16,32}$/.test(String(v || ''));
+const headerName = v => { try { return decodeURIComponent(String(v || '')); } catch (e) { return String(v || ''); } };
+const missingTable = e => e && (e.code === '42P01' || e.code === 'PGRST205' || /does not exist|schema cache/i.test(e.message || ''));
+async function anonVotes(query) {
+  try { return await db(`transfer_anon_votes?${query}`); }
+  catch (e) { if (missingTable(e)) return []; throw e; }   // before supabase-step7.sql: no anonymous votes yet
+}
+
 // Turns database rows into cards, with vote counts and a photo address.
 async function cards({ includeHidden = false } = {}) {
   const players = await db(`transfer_players?select=${FIELDS}${includeHidden ? '' : '&hidden=eq.false'}&order=created_at.asc`);
-  const votes = players.length ? await db('transfer_votes?select=player_id,sign&limit=200000') : [];
+  const votes = players.length ? [...await db('transfer_votes?select=player_id,sign&limit=200000'), ...await anonVotes('select=player_id,sign&limit=200000')] : [];
   const count = new Map();
   for (const v of votes) {
     const c = count.get(v.player_id) || { signs: 0, votes: 0 };
@@ -139,26 +148,42 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const players = (await cards()).map(({ hidden, ...p }) => p);
       let mine = {};
-      const id = await fanId(String(req.headers['x-fan-name'] || ''), String(req.headers['x-fan-token'] || ''));
-      if (id) {
-        const rows = await db(`transfer_votes?fan_id=eq.${id}&select=player_id,sign`);
-        for (const r of rows) mine[r.player_id] = r.sign;
-      }
-      return res.status(200).json({ window: WINDOW, players, mine, me: id ? String(req.headers['x-fan-name']) : null });
+      const name = headerName(req.headers['x-fan-name']), vid = String(req.headers['x-vid'] || '');
+      const id = await fanId(name, String(req.headers['x-fan-token'] || ''));
+      // votes made on this phone before and after picking a name both count as "mine"
+      if (validVid(vid)) for (const r of await anonVotes(`vid=eq.${vid}&select=player_id,sign`)) mine[r.player_id] = r.sign;
+      if (id) for (const r of await db(`transfer_votes?fan_id=eq.${id}&select=player_id,sign`)) mine[r.player_id] = r.sign;
+      return res.status(200).json({ window: WINDOW, players, mine, me: id ? name : null });
     }
 
     if (req.method === 'POST') {
       if (Date.now() > Date.parse(WINDOW.closes)) return res.status(403).json({ error: 'The window has closed, so voting is over.' });
       const id = await fanId(String(b.username || ''), String(b.token || ''));
-      if (!id) return res.status(401).json({ error: 'Please choose your Prophet name first.', reset: true });
+      const vid = validVid(b.vid) ? String(b.vid) : '';
+      if (!id && !vid) return res.status(401).json({ error: 'Please choose your Prophet name first.', needName: true });
       const pid = Number(b.playerId);
       const [p] = await db(`transfer_players?id=eq.${pid}&select=id,status,hidden`);
       if (!p || p.hidden) return res.status(404).json({ error: 'That player is no longer on the cards.' });
       if (p.status !== 'rumour') return res.status(409).json({ error: 'Voting on this player has closed.' });
-      await db('transfer_votes?on_conflict=fan_id,player_id', {
-        method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
-        body: { fan_id: id, player_id: pid, sign: !!b.sign, updated_at: new Date().toISOString() },
-      });
+      const now = new Date().toISOString();
+      if (id) {
+        await db('transfer_votes?on_conflict=fan_id,player_id', {
+          method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+          body: { fan_id: id, player_id: pid, sign: !!b.sign, updated_at: now },
+        });
+        // a vote this phone made before it had a name now lives under the name: don't count it twice
+        if (vid) await db(`transfer_anon_votes?vid=eq.${vid}&player_id=eq.${pid}`, { method: 'DELETE', prefer: 'return=minimal' }).catch(() => {});
+      } else {
+        try {
+          await db('transfer_anon_votes?on_conflict=vid,player_id', {
+            method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+            body: { vid, player_id: pid, sign: !!b.sign, updated_at: now },
+          });
+        } catch (e) {
+          if (missingTable(e)) return res.status(401).json({ error: 'Please choose your Prophet name first.', needName: true });
+          throw e;
+        }
+      }
       return res.status(200).json({ ok: true });
     }
 
