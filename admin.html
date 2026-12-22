@@ -32,10 +32,32 @@ button:disabled{opacity:.5;cursor:wait}
 .fun .bar i{display:block;height:100%;background:var(--red);border-radius:7px}
 .fun b{font-variant-numeric:tabular-nums;text-align:right}
 .fun .side{color:var(--soft)}
+/* Tabs + Transfers */
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{margin:0;min-height:44px;border-radius:999px;padding:0 18px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.tabs button[aria-selected=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.trow{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.trow.hid{opacity:.55}
+.ph{position:relative;flex:none;width:72px;height:90px;border-radius:10px;overflow:hidden;background:var(--red);color:#fff;display:grid;place-items:center;font:700 24px "Barlow Condensed",sans-serif;cursor:pointer}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:block}
+.ph small{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);font:600 10px Inter,sans-serif;padding:3px 0;text-align:center}
+.ph input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.tinfo{flex:1}
+.tinfo b{display:block;font:700 22px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.tbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tbtns button,.tbtns select{margin:0;min-height:38px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600}
+.tbtns button{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.tbtns button.green{background:#1f8a4c;color:#fff;border-color:#1f8a4c}
+.tbtns select{min-height:38px}
+.badge{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.badge.done{background:#1f8a4c;color:#fff}.badge.gone{background:#5b6660;color:#fff}.badge.hidden{background:var(--line);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.photoPick{display:flex;gap:12px;align-items:center;margin-top:12px}
+.photoPick .ph{width:84px;height:105px}
 </style>
 </head>
 <body>
-<header><h1>RED PROPHET · ADMIN</h1><div style="opacity:.9;font-size:14px">Enter the first scorer and Player of the Match, then calculate points after each match.</div></header>
+<header><h1>RED PROPHET · ADMIN</h1><div style="opacity:.9;font-size:14px">Match points after each game · transfer cards any time.</div></header>
 <main>
   <section class="card" id="login">
     <label>Admin password<input id="pw" type="password" autocomplete="current-password"></label>
@@ -44,6 +66,52 @@ button:disabled{opacity:.5;cursor:wait}
   </section>
 
   <div id="panel" hidden>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabBtnMatch" aria-selected="true" aria-controls="tabMatch">Match points</button>
+      <button role="tab" id="tabBtnTr" aria-selected="false" aria-controls="tabTr">Transfers</button>
+    </div>
+    <div id="tabTr" role="tabpanel" hidden>
+      <section class="card">
+        <div class="soft">Who should Arsenal sign?</div>
+        <p style="margin:6px 0 0">Changes are live for fans as soon as you save. Tap a photo square to add or change a picture.</p>
+        <button id="trAdd">+ Add player</button>
+        <a href="/transfers.html" target="_blank" rel="noopener" style="display:inline-block;margin:14px 0 0 12px;color:var(--red);font-weight:600">Open the fan page ↗</a>
+      </section>
+      <section class="card" id="trForm" hidden>
+        <div class="soft" id="trFormTitle">New player</div>
+        <div class="photoPick"><label class="ph" id="fPh" aria-label="Choose a photo">+<small>Photo</small><input type="file" accept="image/*" id="fPhoto"></label><span class="soft">Pick his official photo from your phone. It is cropped and shrunk automatically.</span></div>
+        <label>Name on the card<input id="fName" maxlength="40" placeholder="e.g. Antonio Nusa"></label>
+        <label>Club<input id="fClub" maxlength="40" placeholder="e.g. RB Leipzig"></label>
+        <div class="grid2">
+          <label>Position<select id="fPos"><option>LW</option><option>RW</option><option>ST</option><option>MID</option><option>DEF</option><option>GK</option></select></label>
+          <label>Heat<select id="fHeat"><option>Hot</option><option>Dream</option><option>Talks</option><option selected>Interest</option><option>Cooling</option></select></label>
+          <label>Nation (3 letters)<input id="fNat" maxlength="3" placeholder="NOR" autocapitalize="characters"></label>
+          <label>Age<input id="fAge" type="number" inputmode="numeric" min="15" max="44"></label>
+        </div>
+        <label>This season (one line, optional)<input id="fLine" maxlength="90" placeholder="e.g. 5 goals, 7 assists in 13 Bundesliga games"></label>
+        <label>The rumour (optional)<input id="fRumour" maxlength="180" placeholder="e.g. German reports say terms agreed in principle"></label>
+        <div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <label>Goals<input id="fG" type="number" inputmode="numeric" min="0"></label>
+          <label>Assists<input id="fA" type="number" inputmode="numeric" min="0"></label>
+          <label>Games<input id="fM" type="number" inputmode="numeric" min="0"></label>
+        </div>
+        <div class="soft" style="margin-top:14px">Radar on the back of the card (optional): fill in all six, 0–100, compared with players in his position. Leave all empty for no radar.</div>
+        <div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))" id="fRadar">
+          <label>Goals<input data-r="0" type="number" inputmode="numeric" min="0" max="100"></label>
+          <label>Assists<input data-r="1" type="number" inputmode="numeric" min="0" max="100"></label>
+          <label>Chances<input data-r="2" type="number" inputmode="numeric" min="0" max="100"></label>
+          <label>Dribbles<input data-r="3" type="number" inputmode="numeric" min="0" max="100"></label>
+          <label>Progression<input data-r="4" type="number" inputmode="numeric" min="0" max="100"></label>
+          <label>Defending<input data-r="5" type="number" inputmode="numeric" min="0" max="100"></label>
+        </div>
+        <button id="trSave">Save card</button>
+        <button id="trCancel" style="background:var(--card);color:var(--ink);border:1px solid var(--line);margin-left:8px">Cancel</button>
+        <p class="msg" id="trFormMsg"></p>
+      </section>
+      <p class="msg" id="trMsg"></p>
+      <div id="trList"><p class="soft">Loading…</p></div>
+    </div>
+    <div id="tabMatch">
     <section class="card" id="funnelCard">
       <div class="soft">Drop-off · <span id="funnelMatch"></span></div>
       <div class="fun" id="funnel"></div>
@@ -70,6 +138,7 @@ button:disabled{opacity:.5;cursor:wait}
       <button id="calc">Calculate points</button>
       <p class="msg" id="calcMsg"></p>
     </section>
+    </div>
   </div>
 </main>
 <script>
@@ -148,6 +217,139 @@ $('calc').onclick = async () => {
   finally { $('calc').disabled = false; }
 };
 if (pw) load();
+
+// ---------- Transfers tab ----------
+function tab(which) {
+  const tr = which === 'tr';
+  $('tabMatch').hidden = tr; $('tabTr').hidden = !tr;
+  $('tabBtnMatch').setAttribute('aria-selected', !tr); $('tabBtnTr').setAttribute('aria-selected', tr);
+  try { sessionStorage.setItem('rp-admin-tab', which); } catch (e) {}
+  if (tr) trLoad();
+}
+$('tabBtnMatch').onclick = () => tab('match');
+$('tabBtnTr').onclick = () => tab('tr');
+try { if (sessionStorage.getItem('rp-admin-tab') === 'tr') setTimeout(() => tab('tr'), 0); } catch (e) {}
+
+async function tcall(body) {
+  const r = await fetch('/api/transfers', {method: 'POST', headers: {'x-admin-password': pw, 'Content-Type': 'application/json'}, body: JSON.stringify(body), cache: 'no-store'});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Request failed');
+  return d;
+}
+const tesc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TP = [], editId = null, newPhoto = null;
+const tmsg = (t, bad) => { const m = $('trMsg'); m.className = 'msg' + (bad ? ' bad' : ''); m.textContent = t; };
+
+// Crops the photo to the card shape (4:5, keeping the face near the top) and shrinks it, right on the phone.
+async function shrink(file) {
+  const src = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('That file is not a photo we can read.')); im.src = URL.createObjectURL(file); });
+  const W = 600, H = 750, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const iw = src.naturalWidth, ih = src.naturalHeight, s = Math.max(W / iw, H / ih);
+  const cw = W / s, ch = H / s, sx = (iw - cw) / 2, sy = Math.max(0, (ih - ch) * 0.15);
+  c.getContext('2d').drawImage(src, sx, sy, cw, ch, 0, 0, W, H);
+  URL.revokeObjectURL(src.src);
+  let url = c.toDataURL('image/webp', 0.82);
+  if (!url.startsWith('data:image/webp')) url = c.toDataURL('image/jpeg', 0.85);
+  return url;
+}
+
+async function trLoad() {
+  try { const d = await tcall({action: 'list'}); TP = d.players; trDraw(); }
+  catch (e) { $('trList').innerHTML = `<p class="msg bad">${tesc(e.message)}</p>`; }
+}
+function trDraw() {
+  if (!TP.length) { $('trList').innerHTML = '<p class="soft">No cards yet. Tap + Add player.</p>'; return; }
+  $('trList').innerHTML = TP.map(p => `
+    <div class="trow ${p.hidden ? 'hid' : ''}">
+      <label class="ph" aria-label="Photo of ${tesc(p.name)}">${p.photo ? `<img src="${tesc(p.photo)}" alt="">` : tesc(p.name.split(' ').map(w => w[0]).join('').slice(0, 2))}<small>${p.photo ? 'Change' : '+ Photo'}</small><input type="file" accept="image/*" data-photo="${p.id}"></label>
+      <div class="tinfo"><b>${tesc(p.name)}${p.status === 'done' ? '<span class="badge done">Done deal</span>' : p.status === 'gone' ? `<span class="badge gone">Joined ${tesc(p.goneClub)}</span>` : ''}${p.hidden ? '<span class="badge hidden">Hidden</span>' : ''}</b>
+        <div class="soft">${tesc([p.club, p.pos, p.nat, p.age ? 'age ' + p.age : ''].filter(Boolean).join(' · '))}</div>
+        <div class="soft">${p.votes} vote${p.votes === 1 ? '' : 's'}${p.pct != null ? ` · ${p.pct}% would sign him` : ''}</div>
+        <div class="tbtns">
+          <select data-heat="${p.id}" aria-label="Heat for ${tesc(p.name)}">${['Hot','Dream','Talks','Interest','Cooling'].map(h => `<option ${h === p.heat ? 'selected' : ''}>${h}</option>`).join('')}</select>
+          <button data-edit="${p.id}">Edit</button>
+          ${p.status === 'rumour' ? `<button class="green" data-done="${p.id}">Done deal?</button><button data-gone="${p.id}">Joined another club</button>` : `<button data-rumour="${p.id}">Back to rumour</button>`}
+          <button data-hide="${p.id}">${p.hidden ? 'Show again' : 'Remove'}</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function openForm(p) {
+  editId = p ? p.id : null; newPhoto = null;
+  $('trFormTitle').textContent = p ? `Edit ${p.name}` : 'New player';
+  $('fName').value = p ? p.name : ''; $('fClub').value = p ? p.club : ''; $('fPos').value = p && p.pos ? p.pos : 'LW';
+  $('fHeat').value = p ? p.heat : 'Interest'; $('fNat').value = p ? p.nat : ''; $('fAge').value = p && p.age ? p.age : '';
+  $('fLine').value = p ? p.line : ''; $('fRumour').value = p ? p.rumour : '';
+  const s = (p && p.stats) || {}; $('fG').value = s.goals ?? ''; $('fA').value = s.assists ?? ''; $('fM').value = s.apps ?? '';
+  document.querySelectorAll('#fRadar input').forEach(el => { el.value = s.radar ? s.radar[el.dataset.r] : ''; });
+  $('fPh').firstChild.textContent = '+';
+  const old = $('fPh').querySelector('img'); if (old) old.remove();
+  if (p && p.photo) $('fPh').insertAdjacentHTML('afterbegin', `<img src="${tesc(p.photo)}" alt="">`);
+  $('trFormMsg').textContent = ''; $('trForm').hidden = false; $('trForm').scrollIntoView({behavior: 'smooth'});
+}
+$('trAdd').onclick = () => openForm(null);
+$('trCancel').onclick = () => { $('trForm').hidden = true; };
+$('fPhoto').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    newPhoto = await shrink(f);
+    const old = $('fPh').querySelector('img'); if (old) old.remove();
+    $('fPh').insertAdjacentHTML('afterbegin', `<img src="${newPhoto}" alt="">`);
+  } catch (err) { $('trFormMsg').className = 'msg bad'; $('trFormMsg').textContent = err.message; }
+};
+$('trSave').onclick = async () => {
+  const m = $('trFormMsg');
+  const radar = [...document.querySelectorAll('#fRadar input')].map(el => el.value.trim());
+  const filled = radar.filter(v => v !== '').length;
+  if (filled && filled < 6) { m.className = 'msg bad'; m.textContent = `Radar: fill in all six numbers (${filled} of 6 done), or leave them all empty.`; return; }
+  if (radar.some(v => v !== '' && (Number(v) < 0 || Number(v) > 100))) { m.className = 'msg bad'; m.textContent = 'Radar numbers go from 0 to 100.'; return; }
+  m.className = 'msg'; m.textContent = 'Saving…'; $('trSave').disabled = true;
+  try {
+    const player = {id: editId, name: $('fName').value, club: $('fClub').value, pos: $('fPos').value, heat: $('fHeat').value, nat: $('fNat').value, age: $('fAge').value,
+      line: $('fLine').value, rumour: $('fRumour').value, stats: {goals: $('fG').value, assists: $('fA').value, apps: $('fM').value, radar: filled ? radar : null}};
+    const d = await tcall({action: 'save', player});
+    if (newPhoto) { m.textContent = 'Uploading the photo…'; await tcall({action: 'photo', id: d.id, dataUrl: newPhoto}); }
+    $('trForm').hidden = true; tmsg(`${player.name.trim()} is ${editId ? 'updated' : 'live on the cards'}.`); await trLoad();
+  } catch (e) { m.className = 'msg bad'; m.textContent = e.message; }
+  finally { $('trSave').disabled = false; }
+};
+$('trList').addEventListener('change', async e => {
+  const t = e.target;
+  try {
+    if (t.dataset.photo) {
+      const f = t.files[0]; if (!f) return;
+      tmsg('Uploading the photo…');
+      const dataUrl = await shrink(f);
+      await tcall({action: 'photo', id: Number(t.dataset.photo), dataUrl});
+      tmsg('Photo is live on his card.'); await trLoad();
+    }
+    if (t.dataset.heat) { await tcall({action: 'heat', id: Number(t.dataset.heat), heat: t.value}); tmsg('Heat updated.'); await trLoad(); }
+  } catch (err) { tmsg(err.message, true); }
+});
+$('trList').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const find = id => TP.find(p => p.id === Number(id));
+  try {
+    if (t.dataset.edit) return openForm(find(t.dataset.edit));
+    if (t.dataset.done) {
+      const p = find(t.dataset.done);
+      if (!confirm(`Mark ${p.name} as a DONE DEAL?\n\nOnly do this once Arsenal have announced it on arsenal.com. Fans who signed him get the "You called it!" celebration.`)) return;
+      await tcall({action: 'status', id: p.id, status: 'done'}); tmsg(`${p.name} is a done deal. 🎉`);
+    }
+    if (t.dataset.gone) {
+      const p = find(t.dataset.gone), club = prompt(`Which club did ${p.name} join?`);
+      if (!club) return;
+      await tcall({action: 'status', id: p.id, status: 'gone', goneClub: club}); tmsg(`${p.name} marked as joined ${club}.`);
+    }
+    if (t.dataset.rumour) { await tcall({action: 'status', id: Number(t.dataset.rumour), status: 'rumour'}); tmsg('Back to a rumour.'); }
+    if (t.dataset.hide) {
+      const p = find(t.dataset.hide);
+      if (!p.hidden && !confirm(`Remove ${p.name} from the cards? Votes are kept, and you can show him again later.`)) return;
+      await tcall({action: 'hide', id: p.id, hidden: !p.hidden}); tmsg(p.hidden ? `${p.name} is back on the cards.` : `${p.name} removed from the cards.`);
+    }
+    await trLoad();
+  } catch (err) { tmsg(err.message, true); }
+});
 }
 </script>
 </body>
