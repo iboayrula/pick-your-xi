@@ -47,7 +47,11 @@ async function anonVotes(query) {
 
 // Turns database rows into cards, with vote counts and a photo address.
 async function cards({ includeHidden = false } = {}) {
-  const players = await db(`transfer_players?select=${FIELDS}${includeHidden ? '' : '&hidden=eq.false'}&order=created_at.asc`);
+  // Card order is set by dragging in the admin. Cards nobody has placed yet (new ones) go on top, newest first.
+  const base = `transfer_players?select=${FIELDS}${includeHidden ? '' : '&hidden=eq.false'}`;
+  let players;
+  try { players = await db(`${base}&order=sort_order.asc.nullsfirst,created_at.desc`); }
+  catch (e) { if (!/sort_order/.test(e.message || '') && e.code !== '42703') throw e; players = await db(`${base}&order=created_at.asc`); }   // before supabase-step8.sql
   const votes = players.length ? [...await db('transfer_votes?select=player_id,sign&limit=200000'), ...await anonVotes('select=player_id,sign&limit=200000')] : [];
   const count = new Map();
   for (const v of votes) {
@@ -138,6 +142,17 @@ async function adminAction(b, res) {
       await patch({ status: b.status, gone_club: b.status === 'gone' ? text(b.goneClub, 40) : '' }); return res.status(200).json({ ok: true });
     case 'hide':
       await patch({ hidden: !!b.hidden }); return res.status(200).json({ ok: true });
+    case 'order': {
+      const ids = Array.isArray(b.ids) ? b.ids.map(Number).filter(Number.isInteger) : [];
+      if (!ids.length || ids.length > 200) return res.status(400).json({ error: 'Nothing to reorder.' });
+      try {
+        await Promise.all(ids.map((pid, k) => db(`transfer_players?id=eq.${pid}`, { method: 'PATCH', prefer: 'return=minimal', body: { sort_order: k + 1 } })));
+      } catch (e) {
+        if (/sort_order/.test(e.message || '') || e.code === 'PGRST204' || e.code === '42703') return res.status(503).json({ error: 'Card order is not set up yet: run supabase-step8.sql in Supabase.' });
+        throw e;
+      }
+      return res.status(200).json({ ok: true });
+    }
     default:
       return res.status(400).json({ error: 'Unknown action.' });
   }

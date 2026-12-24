@@ -55,6 +55,10 @@ button:disabled{opacity:.5;cursor:wait}
 .who{margin-top:6px;font-size:13px;color:var(--soft)}
 .who summary{cursor:pointer;color:var(--red);font-weight:600;min-height:32px;display:flex;align-items:center}
 .who div{margin-top:4px;line-height:1.45;color:var(--ink)}
+.grip{flex:none;align-self:stretch;margin:-12px 0 -12px -12px;width:34px;min-height:0;padding:0;border:0;border-radius:14px 0 0 14px;background:transparent;color:var(--soft);font-size:22px;line-height:1;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.grip:hover,.grip:focus-visible{background:var(--bg);color:var(--ink)}
+.trow.dragging{position:relative;z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.18);transform:scale(1.02);opacity:.95}
+.trow.dragging .grip{cursor:grabbing}
 .photoPick{display:flex;gap:12px;align-items:center;margin-top:12px}
 .photoPick .ph{width:84px;height:105px}
 </style>
@@ -267,9 +271,11 @@ function trDraw() {
     const body = list(p.signedBy, p.anonSigns || 0, '✍️ Signed') + list(p.passedBy, p.anonPasses || 0, '✕ Passed');
     return p.votes ? `<details class="who"><summary>Who voted</summary>${body}</details>` : '';
   };
-  const head = TT ? `<p class="soft" style="margin:0 0 10px">${TT.named + TT.anon} people voted: ${TT.named} with a Prophet name, ${TT.anon} without.</p>` : '';
+  const head = (TT ? `<p class="soft" style="margin:0 0 6px">${TT.named + TT.anon} people voted: ${TT.named} with a Prophet name, ${TT.anon} without.</p>` : '')
+    + '<p class="soft" style="margin:0 0 10px">Drag ⠿ to set the order fans see the cards. New players start at the top.</p>';
   $('trList').innerHTML = head + TP.map(p => `
-    <div class="trow ${p.hidden ? 'hid' : ''}">
+    <div class="trow ${p.hidden ? 'hid' : ''}" data-id="${p.id}">
+      <button type="button" class="grip" aria-label="Drag to move ${tesc(p.name)}" title="Drag to change the order">⠿</button>
       <label class="ph" aria-label="Photo of ${tesc(p.name)}">${p.photo ? `<img src="${tesc(p.photo)}" alt="">` : tesc(p.name.split(' ').map(w => w[0]).join('').slice(0, 2))}<small>${p.photo ? 'Change' : '+ Photo'}</small><input type="file" accept="image/*" data-photo="${p.id}"></label>
       <div class="tinfo"><b>${tesc(p.name)}${p.status === 'done' ? '<span class="badge done">Done deal</span>' : p.status === 'gone' ? `<span class="badge gone">Joined ${tesc(p.goneClub)}</span>` : ''}${p.hidden ? '<span class="badge hidden">Hidden</span>' : ''}</b>
         <div class="soft">${tesc([p.club, p.pos, p.nat, p.age ? 'age ' + p.age : ''].filter(Boolean).join(' · '))}</div>
@@ -336,6 +342,50 @@ $('trList').addEventListener('change', async e => {
     if (t.dataset.heat) { await tcall({action: 'heat', id: Number(t.dataset.heat), heat: t.value}); tmsg('Heat updated.'); await trLoad(); }
   } catch (err) { tmsg(err.message, true); }
 });
+// Drag ⠿ to reorder: works with a finger or a mouse, saves as soon as you let go
+let drag = null;
+$('trList').addEventListener('pointerdown', e => {
+  const g = e.target.closest('.grip'); if (!g) return;
+  e.preventDefault();
+  const row = g.closest('.trow'); g.setPointerCapture(e.pointerId);
+  drag = { row, grip: g, start: [...$('trList').querySelectorAll('.trow')].map(r => r.dataset.id).join(',') };
+  row.classList.add('dragging');
+});
+$('trList').addEventListener('pointermove', e => {
+  if (!drag) return;
+  const rows = [...$('trList').querySelectorAll('.trow')];
+  for (const r of rows) {
+    if (r === drag.row) continue;
+    const b = r.getBoundingClientRect();
+    if (e.clientY > b.top && e.clientY < b.bottom) {
+      const after = e.clientY > b.top + b.height / 2;
+      if (after && r.nextElementSibling !== drag.row) r.after(drag.row);
+      else if (!after && r.previousElementSibling !== drag.row) r.before(drag.row);
+      break;
+    }
+  }
+  if (e.clientY < 70) scrollBy(0, -12); else if (e.clientY > innerHeight - 70) scrollBy(0, 12);
+});
+async function dropRow() {
+  if (!drag) return;
+  const { row, start } = drag; drag = null; row.classList.remove('dragging');
+  const ids = [...$('trList').querySelectorAll('.trow')].map(r => Number(r.dataset.id));
+  if (ids.join(',') === start) return;
+  try { await tcall({action: 'order', ids}); TP.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)); tmsg('Order saved. Fans see the cards in this order.'); }
+  catch (err) { tmsg(err.message, true); trLoad(); }
+}
+$('trList').addEventListener('pointerup', dropRow);
+$('trList').addEventListener('pointercancel', dropRow);
+// keyboard: focus ⠿ and use the arrow keys
+$('trList').addEventListener('keydown', async e => {
+  const g = e.target.closest('.grip'); if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  e.preventDefault(); const row = g.closest('.trow');
+  const sib = e.key === 'ArrowUp' ? row.previousElementSibling : row.nextElementSibling;
+  if (!sib || !sib.classList.contains('trow')) return;
+  if (e.key === 'ArrowUp') sib.before(row); else sib.after(row);
+  g.focus(); drag = { row, grip: g, start: '' }; await dropRow();
+});
+
 $('trList').addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
   const find = id => TP.find(p => p.id === Number(id));
