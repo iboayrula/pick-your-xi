@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T19:46:28+00:00",
+ "updated": "2026-12-28T00:19:24+00:00",
  "match": {
   "id": 175,
   "home": "Fulham",
@@ -18,9 +18,9 @@
    "g": 0,
    "a": 0,
    "xg": 0.0,
-   "form": 2.0,
+   "form": 2.2,
    "news": "",
-   "minutes": 1459,
+   "minutes": 1509,
    "hist": [
     [
      "BOU",
@@ -42,8 +42,8 @@
     ],
     [
      "@CRY",
-     "0-0",
-     40,
+     "1-1",
+     90,
      0,
      0,
      0,
@@ -82,7 +82,7 @@
     ],
     [
      "@CRY",
-     "0-0",
+     "1-1",
      0,
      0,
      0,
@@ -122,7 +122,7 @@
     ],
     [
      "@CRY",
-     "0-0",
+     "1-1",
      0,
      0,
      0,
@@ -138,9 +138,9 @@
    "g": 2,
    "a": 1,
    "xg": 2.07,
-   "form": 3.2,
+   "form": 3.3,
    "news": "",
-   "minutes": 1480,
+   "minutes": 1530,
    "hist": [
     [
      "BOU",
@@ -162,12 +162,12 @@
     ],
     [
      "@CRY",
-     "0-0",
-     40,
+     "1-1",
+     90,
      0,
      0,
      0,
-     9
+     12
     ]
    ]
   },
@@ -202,7 +202,7 @@
     ],
     [
      "@CRY",
-     "0-0",
+     "1-1",
      0,
      0,
      0,
@@ -218,9 +218,9 @@
    "g": 1,
    "a": 3,
    "xg": 1.26,
-   "form": 1.3,
+   "form": 1.2,
    "news": "",
-   "minutes": 1072,
+   "minutes": 1088,
    "hist": [
     [
      "BOU",
@@ -242,12 +242,12 @@
     ],
     [
      "@CRY",
-     "0-0",
-     39,
+     "1-1",
+     56,
      0,
      0,
      0,
-     9
+     5
     ]
    ]
   },
@@ -258,9 +258,9 @@
    "g": 0,
    "a": 5,
    "xg": 0.2,
-   "form": 3.5,
+   "form": 3.0,
    "news": "",
-   "minutes": 796,
+   "minutes": 811,
    "hist": [
     [
      "BOU",
@@ -282,12 +282,12 @@
     ],
     [
      "@CRY",
-     "0-0",
-     36,
+     "1-1",
+     55,
      0,
      0,
      0,
-     10
+     11
     ]
    ]
   },
@@ -298,9 +298,9 @@
    "g": 1,
    "a": 0,
    "xg": 0.67,
-   "form": 1.7,
+   "form": 1.8,
    "news": "",
-   "minutes": 649,
+   "minutes": 683,
    "hist": [
     [
      "BOU",
@@ -322,12 +322,12 @@
     ],
     [
      "@CRY",
-     "0-0",
+     "1-1",
+     34,
      0,
      0,
      0,
-     0,
-     0
+     1
     ]
    ]
   },
@@ -338,9 +338,9 @@
    "g": 1,
    "a": 0,
    "xg": 0.16,
-   "form": 2.0,
+   "form": 2.2,
    "news": "",
-   "minutes": 340,
+   "minutes": 374,
    "hist": [
     [
      "BOU",
@@ -362,12 +362,12 @@
     ],
     [
      "@CRY",
-     "0-0",
+     "1-1",
+     34,
      0,
      0,
      0,
-     0,
-     0
+     7
     ]
    ]
   },
@@ -378,9 +378,9 @@
    "g": 0,
    "a": 0,
    "xg": 0.26,
-   "form": 1.0,
+   "form": 1.5,
    "news": "",
-   "minutes": 220,
+   "minutes": 270,
    "hist": [
     [
      "BOU",
@@ -402,12 +402,12 @@
     ],
     [
      "@CRY",
-     "0-0",
-     38,
+     "1-1",
+     90,
      0,
      0,
      0,
-     5
+     15
     ]
    ]
   },
@@ -442,7 +442,7 @@
     ],
     [
      "@CRY",
-     "0-0",
+     "1-1",
      0,
      0,
      0,
@@ -456,11 +456,11 @@
    "pos": "MID",
    "status": "a",
    "g": 5,
-   "a": 1,
+   "a": 2,
    "xg": 3.71,
-   "form": 3.8,
+   "form": 4.7,
    "news": "",
-   "minutes": 1333,
+   "minutes": 1383,
    "hist": [
     [
      "BOU",
@@ -482,12 +482,12 @@
     ],
     [
      "@CRY",
-     "0-0",
-     40,
+     "1-1",
+     90,
      0,
+     1,
      0,
-     0,
-     9
+     28
     ]
    ]
   },
@@ -498,9 +498,9 @@
    "g": 0,
    "a": 6,
    "xg": 0.63,
-   "form": 3.0,
+   "form": 2.7,
    "news": "",
-   "minutes": 1251,
+   "minutes": 1301,
    "hist": [
     [
      "BOU",
@@ -522,12 +522,12 @@
     ],
     [
      "@CRY",
-     "0-0",
-     38,
+     "1-1",
+     90,
      0,
      0,
      0,
-     17
+     21
     ]
    ]
   },
@@ -537,10 +537,10 @@
    "status": "a",
    "g": 2,
    "a": 1,
-   "xg": 2.05,
-   "form": 1.8,
+   "xg": 2.2,
+   "form": 2.0,
    "news": "",
-   "minutes": 889,
+   "minutes": 922,
    "hist": [
     [
      "BOU",
@@ -562,12 +562,12 @@
     ],
     [
      "@CRY",
-     "0-0",
+     "1-1",
+     33,
      0,
      0,
      0,
-     0,
-     0
+     4
     ]
    ]
   },
@@ -602,7 +602,7 @@
     ],
     [
      "@CRY",
-     "0-0",
+     "1-1",
      0,
      0,
      0,
@@ -617,10 +617,10 @@
    "status": "a",
    "g": 1,
    "a": 4,
-   "xg": 1.15,
-   "form": 3.0,
+   "xg": 1.19,
+   "form": 3.3,
    "news": "",
-   "minutes": 812,
+   "minutes": 841,
    "hist": [
     [
      "BOU",
@@ -642,12 +642,12 @@
     ],
     [
      "@CRY",
-     "0-0",
-     40,
+     "1-1",
+     69,
      0,
      0,
-     0,
-     8
+     1,
+     14
     ]
    ]
   },
@@ -682,7 +682,7 @@
     ],
     [
      "@CRY",
-     "0-0",
+     "1-1",
      0,
      0,
      0,
@@ -698,9 +698,9 @@
    "g": 2,
    "a": 1,
    "xg": 1.65,
-   "form": 2.7,
+   "form": 2.8,
    "news": "",
-   "minutes": 534,
+   "minutes": 554,
    "hist": [
     [
      "BOU",
@@ -722,12 +722,12 @@
     ],
     [
      "@CRY",
-     "0-0",
+     "1-1",
+     20,
      0,
      0,
      0,
-     0,
-     0
+     3
     ]
    ]
   },
@@ -762,7 +762,7 @@
     ],
     [
      "@CRY",
-     "0-0",
+     "1-1",
      0,
      0,
      0,
@@ -778,9 +778,9 @@
    "g": 0,
    "a": 1,
    "xg": 1.5,
-   "form": 1.5,
+   "form": 1.7,
    "news": "",
-   "minutes": 413,
+   "minutes": 463,
    "hist": [
     [
      "BOU",
@@ -802,12 +802,52 @@
     ],
     [
      "@CRY",
-     "0-0",
-     38,
+     "1-1",
+     90,
      0,
      0,
      0,
-     1
+     16
+    ]
+   ]
+  },
+  {
+   "name": "Dowman",
+   "pos": "MID",
+   "status": "a",
+   "g": 0,
+   "a": 0,
+   "xg": 0.59,
+   "form": 0.5,
+   "news": "",
+   "minutes": 123,
+   "hist": [
+    [
+     "BOU",
+     "4-1",
+     18,
+     0,
+     0,
+     0,
+     4
+    ],
+    [
+     "MUN",
+     "3-2",
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     "@CRY",
+     "1-1",
+     56,
+     0,
+     0,
+     0,
+     3
     ]
    ]
   },
@@ -842,52 +882,12 @@
     ],
     [
      "@CRY",
-     "0-0",
+     "1-1",
      0,
      0,
      0,
      0,
      0
-    ]
-   ]
-  },
-  {
-   "name": "Dowman",
-   "pos": "MID",
-   "status": "a",
-   "g": 0,
-   "a": 0,
-   "xg": 0.59,
-   "form": 0.7,
-   "news": "",
-   "minutes": 107,
-   "hist": [
-    [
-     "BOU",
-     "4-1",
-     18,
-     0,
-     0,
-     0,
-     4
-    ],
-    [
-     "MUN",
-     "3-2",
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    [
-     "@CRY",
-     "0-0",
-     38,
-     0,
-     0,
-     0,
-     7
     ]
    ]
   },
@@ -895,12 +895,12 @@
    "name": "Havertz",
    "pos": "FWD",
    "status": "a",
-   "g": 6,
+   "g": 7,
    "a": 1,
-   "xg": 4.8,
-   "form": 4.3,
+   "xg": 5.48,
+   "form": 5.7,
    "news": "",
-   "minutes": 1187,
+   "minutes": 1232,
    "hist": [
     [
      "BOU",
@@ -922,12 +922,12 @@
     ],
     [
      "@CRY",
-     "0-0",
-     36,
+     "1-1",
+     85,
+     1,
      0,
      0,
-     0,
-     3
+     34
     ]
    ]
   },
@@ -938,9 +938,9 @@
    "g": 0,
    "a": 1,
    "xg": 2.02,
-   "form": 0.8,
+   "form": 1.0,
    "news": "",
-   "minutes": 334,
+   "minutes": 338,
    "hist": [
     [
      "BOU",
@@ -962,25 +962,25 @@
     ],
     [
      "@CRY",
-     "0-0",
+     "1-1",
+     4,
      0,
      0,
      0,
-     0,
-     0
+     3
     ]
    ]
   }
  ],
  "lastMatch": {
-  "id": 151,
-  "home": "Arsenal",
-  "away": "Man Utd",
-  "homeGoals": 3,
-  "awayGoals": 2,
-  "arsenalHome": true,
-  "kickoff": "2026-12-20T16:30:00Z",
-  "finished": true,
+  "id": 163,
+  "home": "Crystal Palace",
+  "away": "Arsenal",
+  "homeGoals": 1,
+  "awayGoals": 1,
+  "arsenalHome": false,
+  "kickoff": "2026-12-27T19:00:00Z",
+  "finished": false,
   "players": [
    {
     "name": "Raya",
@@ -989,7 +989,7 @@
     "minutes": 90,
     "goals": 0,
     "assists": 0,
-    "bps": 13
+    "bps": 4
    },
    {
     "name": "Gabriel",
@@ -997,35 +997,53 @@
     "starts": 1,
     "minutes": 90,
     "goals": 0,
-    "assists": 1,
-    "bps": 10
+    "assists": 0,
+    "bps": 12
    },
    {
     "name": "J.Timber",
     "pos": "DEF",
     "starts": 0,
-    "minutes": 15,
+    "minutes": 34,
     "goals": 0,
     "assists": 0,
-    "bps": 3
+    "bps": 1
+   },
+   {
+    "name": "Saliba",
+    "pos": "DEF",
+    "starts": 1,
+    "minutes": 90,
+    "goals": 0,
+    "assists": 0,
+    "bps": 15
+   },
+   {
+    "name": "Calafiori",
+    "pos": "DEF",
+    "starts": 1,
+    "minutes": 56,
+    "goals": 0,
+    "assists": 0,
+    "bps": 5
    },
    {
     "name": "Hincapie",
     "pos": "DEF",
-    "starts": 1,
-    "minutes": 90,
-    "goals": 1,
+    "starts": 0,
+    "minutes": 34,
+    "goals": 0,
     "assists": 0,
-    "bps": 24
+    "bps": 7
    },
    {
     "name": "White",
     "pos": "DEF",
     "starts": 1,
-    "minutes": 74,
+    "minutes": 55,
     "goals": 0,
-    "assists": 2,
-    "bps": 29
+    "assists": 0,
+    "bps": 11
    },
    {
     "name": "Rice",
@@ -1034,13 +1052,13 @@
     "minutes": 90,
     "goals": 0,
     "assists": 0,
-    "bps": 15
+    "bps": 21
    },
    {
     "name": "Eze",
     "pos": "MID",
     "starts": 0,
-    "minutes": 15,
+    "minutes": 20,
     "goals": 0,
     "assists": 0,
     "bps": 3
@@ -1049,34 +1067,43 @@
     "name": "Ødegaard",
     "pos": "MID",
     "starts": 1,
-    "minutes": 82,
+    "minutes": 90,
     "goals": 0,
-    "assists": 0,
-    "bps": 13
+    "assists": 1,
+    "bps": 28
    },
    {
     "name": "Madueke",
     "pos": "MID",
-    "starts": 1,
-    "minutes": 74,
-    "goals": 0,
-    "assists": 0,
-    "bps": 7
-   },
-   {
-    "name": "Merino",
-    "pos": "MID",
     "starts": 0,
-    "minutes": 7,
+    "minutes": 33,
     "goals": 0,
     "assists": 0,
     "bps": 4
    },
    {
-    "name": "Zubimendi",
+    "name": "Merino",
     "pos": "MID",
+    "starts": 1,
+    "minutes": 90,
+    "goals": 0,
+    "assists": 0,
+    "bps": 16
+   },
+   {
+    "name": "Dowman",
+    "pos": "MID",
+    "starts": 1,
+    "minutes": 56,
+    "goals": 0,
+    "assists": 0,
+    "bps": 3
+   },
+   {
+    "name": "Gyökeres",
+    "pos": "FWD",
     "starts": 0,
-    "minutes": 7,
+    "minutes": 4,
     "goals": 0,
     "assists": 0,
     "bps": 3
@@ -1085,37 +1112,19 @@
     "name": "Havertz",
     "pos": "FWD",
     "starts": 1,
-    "minutes": 90,
+    "minutes": 85,
     "goals": 1,
     "assists": 0,
-    "bps": 38
-   },
-   {
-    "name": "Konsa",
-    "pos": "DEF",
-    "starts": 1,
-    "minutes": 90,
-    "goals": 0,
-    "assists": 0,
-    "bps": 6
-   },
-   {
-    "name": "Bruno G.",
-    "pos": "MID",
-    "starts": 1,
-    "minutes": 82,
-    "goals": 0,
-    "assists": 0,
-    "bps": 15
+    "bps": 34
    },
    {
     "name": "Tzolis",
     "pos": "MID",
     "starts": 1,
-    "minutes": 90,
-    "goals": 1,
+    "minutes": 69,
+    "goals": 0,
     "assists": 0,
-    "bps": 26
+    "bps": 14
    }
   ]
  }
