@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T00:19:24+00:00",
+ "updated": "2026-12-28T14:12:51+00:00",
  "match": {
   "id": 175,
   "home": "Fulham",
@@ -567,7 +567,7 @@
      0,
      0,
      0,
-     4
+     3
     ]
    ]
   },
@@ -617,7 +617,7 @@
    "status": "a",
    "g": 1,
    "a": 4,
-   "xg": 1.19,
+   "xg": 1.21,
    "form": 3.3,
    "news": "",
    "minutes": 841,
@@ -817,7 +817,7 @@
    "status": "a",
    "g": 0,
    "a": 0,
-   "xg": 0.59,
+   "xg": 0.54,
    "form": 0.5,
    "news": "",
    "minutes": 123,
@@ -897,7 +897,7 @@
    "status": "a",
    "g": 7,
    "a": 1,
-   "xg": 5.48,
+   "xg": 5.35,
    "form": 5.7,
    "news": "",
    "minutes": 1232,
@@ -980,7 +980,7 @@
   "awayGoals": 1,
   "arsenalHome": false,
   "kickoff": "2026-12-27T19:00:00Z",
-  "finished": false,
+  "finished": true,
   "players": [
    {
     "name": "Raya",
@@ -1079,7 +1079,7 @@
     "minutes": 33,
     "goals": 0,
     "assists": 0,
-    "bps": 4
+    "bps": 3
    },
    {
     "name": "Merino",
