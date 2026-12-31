@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T21:23:40+00:00",
+ "updated": "2026-12-31T01:21:42+00:00",
  "match": {
   "id": 181,
   "home": "Arsenal",
@@ -178,9 +178,9 @@
    "g": 1,
    "a": 0,
    "xg": 0.65,
-   "form": 0.7,
+   "form": 0.8,
    "news": "",
-   "minutes": 1091,
+   "minutes": 1092,
    "hist": [
     [
      "MUN",
@@ -203,11 +203,11 @@
     [
      "@FUL",
      "1-2",
+     1,
      0,
      0,
      0,
-     0,
-     0
+     3
     ]
    ]
   },
@@ -327,7 +327,7 @@
      0,
      0,
      0,
-     6
+     8
     ]
    ]
   },
@@ -483,11 +483,11 @@
     [
      "@FUL",
      "1-2",
-     67,
+     90,
      0,
      0,
      0,
-     25
+     27
     ]
    ]
   },
@@ -847,7 +847,7 @@
      0,
      0,
      0,
-     4
+     3
     ]
    ]
   },
@@ -973,14 +973,14 @@
   }
  ],
  "lastMatch": {
-  "id": 163,
-  "home": "Crystal Palace",
+  "id": 175,
+  "home": "Fulham",
   "away": "Arsenal",
   "homeGoals": 1,
-  "awayGoals": 1,
+  "awayGoals": 2,
   "arsenalHome": false,
-  "kickoff": "2026-12-27T19:00:00Z",
-  "finished": true,
+  "kickoff": "2026-12-30T19:30:00Z",
+  "finished": false,
   "players": [
    {
     "name": "Raya",
@@ -989,7 +989,7 @@
     "minutes": 90,
     "goals": 0,
     "assists": 0,
-    "bps": 4
+    "bps": 6
    },
    {
     "name": "Gabriel",
@@ -998,16 +998,16 @@
     "minutes": 90,
     "goals": 0,
     "assists": 0,
-    "bps": 12
+    "bps": 9
    },
    {
     "name": "J.Timber",
     "pos": "DEF",
-    "starts": 0,
-    "minutes": 34,
+    "starts": 1,
+    "minutes": 90,
     "goals": 0,
     "assists": 0,
-    "bps": 1
+    "bps": 8
    },
    {
     "name": "Saliba",
@@ -1016,49 +1016,31 @@
     "minutes": 90,
     "goals": 0,
     "assists": 0,
-    "bps": 15
-   },
-   {
-    "name": "Calafiori",
-    "pos": "DEF",
-    "starts": 1,
-    "minutes": 56,
-    "goals": 0,
-    "assists": 0,
-    "bps": 5
+    "bps": 10
    },
    {
     "name": "Hincapie",
     "pos": "DEF",
-    "starts": 0,
-    "minutes": 34,
-    "goals": 0,
-    "assists": 0,
-    "bps": 7
-   },
-   {
-    "name": "White",
-    "pos": "DEF",
     "starts": 1,
-    "minutes": 55,
-    "goals": 0,
+    "minutes": 90,
+    "goals": 1,
     "assists": 0,
-    "bps": 11
+    "bps": 15
    },
    {
     "name": "Rice",
     "pos": "MID",
     "starts": 1,
-    "minutes": 90,
+    "minutes": 83,
     "goals": 0,
     "assists": 0,
-    "bps": 21
+    "bps": 19
    },
    {
     "name": "Eze",
     "pos": "MID",
     "starts": 0,
-    "minutes": 20,
+    "minutes": 6,
     "goals": 0,
     "assists": 0,
     "bps": 3
@@ -1069,32 +1051,32 @@
     "starts": 1,
     "minutes": 90,
     "goals": 0,
-    "assists": 1,
-    "bps": 28
+    "assists": 0,
+    "bps": 27
    },
    {
     "name": "Madueke",
     "pos": "MID",
+    "starts": 1,
+    "minutes": 76,
+    "goals": 0,
+    "assists": 1,
+    "bps": 27
+   },
+   {
+    "name": "Zubimendi",
+    "pos": "MID",
     "starts": 0,
-    "minutes": 33,
+    "minutes": 6,
     "goals": 0,
     "assists": 0,
     "bps": 3
    },
    {
-    "name": "Merino",
-    "pos": "MID",
-    "starts": 1,
-    "minutes": 90,
-    "goals": 0,
-    "assists": 0,
-    "bps": 16
-   },
-   {
     "name": "Dowman",
     "pos": "MID",
-    "starts": 1,
-    "minutes": 56,
+    "starts": 0,
+    "minutes": 13,
     "goals": 0,
     "assists": 0,
     "bps": 3
@@ -1103,7 +1085,7 @@
     "name": "Gyökeres",
     "pos": "FWD",
     "starts": 0,
-    "minutes": 4,
+    "minutes": 13,
     "goals": 0,
     "assists": 0,
     "bps": 3
@@ -1112,19 +1094,37 @@
     "name": "Havertz",
     "pos": "FWD",
     "starts": 1,
-    "minutes": 85,
-    "goals": 1,
+    "minutes": 76,
+    "goals": 0,
+    "assists": 1,
+    "bps": 22
+   },
+   {
+    "name": "Konsa",
+    "pos": "DEF",
+    "starts": 0,
+    "minutes": 1,
+    "goals": 0,
     "assists": 0,
-    "bps": 34
+    "bps": 3
+   },
+   {
+    "name": "Bruno G.",
+    "pos": "MID",
+    "starts": 1,
+    "minutes": 90,
+    "goals": 0,
+    "assists": 0,
+    "bps": 12
    },
    {
     "name": "Tzolis",
     "pos": "MID",
     "starts": 1,
-    "minutes": 69,
-    "goals": 0,
+    "minutes": 83,
+    "goals": 1,
     "assists": 0,
-    "bps": 14
+    "bps": 36
    }
   ]
  }
