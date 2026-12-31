@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T01:21:42+00:00",
+ "updated": "2026-12-31T13:03:05+00:00",
  "match": {
   "id": 181,
   "home": "Arsenal",
@@ -137,7 +137,7 @@
    "status": "a",
    "g": 2,
    "a": 1,
-   "xg": 2.25,
+   "xg": 2.22,
    "form": 3.5,
    "news": "",
    "minutes": 1620,
@@ -327,7 +327,7 @@
      0,
      0,
      0,
-     8
+     7
     ]
    ]
   },
@@ -337,7 +337,7 @@
    "status": "a",
    "g": 2,
    "a": 0,
-   "xg": 1.31,
+   "xg": 1.38,
    "form": 3.3,
    "news": "",
    "minutes": 464,
@@ -367,7 +367,7 @@
      1,
      0,
      0,
-     15
+     14
     ]
    ]
   },
@@ -457,7 +457,7 @@
    "status": "a",
    "g": 5,
    "a": 2,
-   "xg": 3.84,
+   "xg": 3.86,
    "form": 5.2,
    "news": "",
    "minutes": 1473,
@@ -537,8 +537,8 @@
    "status": "a",
    "g": 2,
    "a": 2,
-   "xg": 2.26,
-   "form": 2.8,
+   "xg": 2.29,
+   "form": 2.7,
    "news": "",
    "minutes": 998,
    "hist": [
@@ -567,7 +567,7 @@
      0,
      1,
      0,
-     27
+     26
     ]
    ]
   },
@@ -577,7 +577,7 @@
    "status": "a",
    "g": 3,
    "a": 0,
-   "xg": 1.94,
+   "xg": 2.06,
    "form": 3.2,
    "news": "",
    "minutes": 946,
@@ -617,7 +617,7 @@
    "status": "a",
    "g": 2,
    "a": 4,
-   "xg": 2.22,
+   "xg": 2.19,
    "form": 4.8,
    "news": "",
    "minutes": 924,
@@ -647,7 +647,7 @@
      1,
      0,
      0,
-     36
+     38
     ]
    ]
   },
@@ -937,7 +937,7 @@
    "status": "a",
    "g": 0,
    "a": 1,
-   "xg": 2.05,
+   "xg": 2.04,
    "form": 1.0,
    "news": "",
    "minutes": 351,
@@ -980,7 +980,7 @@
   "awayGoals": 2,
   "arsenalHome": false,
   "kickoff": "2026-12-30T19:30:00Z",
-  "finished": false,
+  "finished": true,
   "players": [
    {
     "name": "Raya",
@@ -1007,7 +1007,7 @@
     "minutes": 90,
     "goals": 0,
     "assists": 0,
-    "bps": 8
+    "bps": 7
    },
    {
     "name": "Saliba",
@@ -1025,7 +1025,7 @@
     "minutes": 90,
     "goals": 1,
     "assists": 0,
-    "bps": 15
+    "bps": 14
    },
    {
     "name": "Rice",
@@ -1061,7 +1061,7 @@
     "minutes": 76,
     "goals": 0,
     "assists": 1,
-    "bps": 27
+    "bps": 26
    },
    {
     "name": "Zubimendi",
@@ -1124,7 +1124,7 @@
     "minutes": 83,
     "goals": 1,
     "assists": 0,
-    "bps": 36
+    "bps": 38
    }
   ]
  }
