@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T21:41:56+00:00",
+ "updated": "2027-01-02T01:42:48+00:00",
  "match": {
   "id": 181,
   "home": "Arsenal",
@@ -654,12 +654,12 @@
   {
    "name": "Saka",
    "pos": "MID",
-   "status": "i",
+   "status": "d",
    "g": 3,
    "a": 0,
    "xg": 3.63,
    "form": 0.0,
-   "news": "Thigh injury - Expected back 2 Jan",
+   "news": "Thigh injury - 50% chance of playing",
    "minutes": 596,
    "hist": [
     [
